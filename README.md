@@ -142,6 +142,56 @@ typedef struct Administrator {
   ~~~
 ---
 
+# Estructura del codigo fuente de carpetas del proyecto
+
+Sera una estructura jerarquica donde habra un makefile maestro y el codigo propio del proyecto estaran en la "raiz", este tendra sus .c y .h "publicos", las librerias creadas se podran en lib, cual dara un .a maestro de las librerias compiladas estaticas, y el makefile maestro terminara de compilar la app y dejara en build.
+
+~~~
+./
+│
+├── Makefile
+│
+├── include/
+│   └── app.h
+│
+├── src/
+│   ├── main.c
+│   └── app.c
+│
+├── build/
+│
+└── libs/
+    │
+    ├── Makefile
+    │
+    ├── build/
+    │   └── master.a
+    │
+    ├── lib_x/
+    │   ├── Makefile
+    │   ├── include/
+    │   │   └── x.h
+    │   ├── src/
+    │   │   ├── x1.h 
+    │   │   ├── x1.c
+    │   │   └── main.c
+    │   └── build/
+    │       ├── x.o
+    │       └── libx.a
+    │
+    ├── lib_x2/
+    │   ├── Makefile
+    │   ├── include/
+    │   ├── src/
+    │   └── build/
+    │
+    └── lib_x3/
+        ├── Makefile
+        ├── include/
+        ├── src/
+        └── build/
+~~~
+
 # Referencias
 
 [^ibm-regex]: IBM. *Regular Expressions*.
