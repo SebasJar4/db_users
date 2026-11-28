@@ -94,7 +94,7 @@ typedef struct Users {
 } Users;
 ~~~
 
->> Nota para sebastian del futuro. Aqui defina las structs que requerira, recuerde que pueden estar sujetas a cambios, mas guiese por las fotos que ya tiene en el cel que creo que ya paso al computador y las anexo al proyecto. Defina como distribuira los datos en las diferentes tablas, recuerde que aun no sabemos como sera la tabla hash y set ni como se volcaran los datos o seran en codificacion utf8 o unicode, el caso es que eso lo meditaremos con chagpt jajjaja
+>> Nota para sebastian del futuro. Aqui defina las structs que requerira, recuerde que pueden estar sujetas a c ambios, mas guiese por las fotos que ya tiene en el cel que creo que ya paso al computador y las anexo al proyecto. Defina como distribuira los datos en las diferentes tablas, recuerde que aun no sabemos como sera la tabla hash y set ni como se volcaran los datos o seran en codificacion utf8 o unicode, el caso es que eso lo meditaremos con chagpt jajjaja
 
 - El Administrador al no requerir tener tanta información almacenada guardara su **nombre** `Name` y su **apellido** `Name`.
 
@@ -140,57 +140,17 @@ typedef struct Administrator {
     Grade grade;
   } Subject;
   ~~~
+
+
 ---
 
-# Estructura del codigo fuente de carpetas del proyecto
+### Persistencia de los archivos
+se haran en archivos .bin
+#### hash_tables
 
-Sera una estructura jerarquica donde habra un makefile maestro y el codigo propio del proyecto estaran en la "raiz", este tendra sus .c y .h "publicos", las librerias creadas se podran en lib, cual dara un .a maestro de las librerias compiladas estaticas, y el makefile maestro terminara de compilar la app y dejara en build.
+![[./assets_de_planeacion/persistencia_hash_table]]
 
-~~~
-./
-│
-├── Makefile
-│
-├── include/
-│   └── app.h
-│
-├── src/
-│   ├── main.c
-│   └── app.c
-│
-├── build/
-│
-└── libs/
-    │
-    ├── Makefile
-    │
-    ├── build/
-    │   └── master.a
-    │
-    ├── lib_x/
-    │   ├── Makefile
-    │   ├── include/
-    │   │   └── x.h
-    │   ├── src/
-    │   │   ├── x1.h 
-    │   │   ├── x1.c
-    │   │   └── main.c
-    │   └── build/
-    │       ├── x.o
-    │       └── libx.a
-    │
-    ├── lib_x2/
-    │   ├── Makefile
-    │   ├── include/
-    │   ├── src/
-    │   └── build/
-    │
-    └── lib_x3/
-        ├── Makefile
-        ├── include/
-        ├── src/
-        └── build/
-~~~
+>> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 
 # Referencias
 
