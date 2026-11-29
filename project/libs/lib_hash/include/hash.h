@@ -27,7 +27,7 @@
   }   t_hash;
 
   /* Initialization */
-  t_hash  *hash_new(size_t capacity);
+  t_hash  *hash_new(size_t capacity); // crea un nuevo hash segun la capacity
 
   /* Operations */
   int     hash_insert(t_hash *self, const char *key, void *value);

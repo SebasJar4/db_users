@@ -2,33 +2,25 @@
 #include <stdio.h>
 #include <string.h>
 
-#include"structs.h"
-#include"get_stdin_user.h"
+#include "structs.h"
+#include "user.h"
 
 int main ( void ) {
   printf("Bienvenido a la app \n");
   
-  char * code = get_stdin_code ();
-  char * password = get_stdin_password ();
-  Rol rol = get_stdin_rol ();
+  user_create();
 
-  User user;
+  User ** list_user = users_listed();
 
-  strcpy( user.code , code );
-  free(code);
-  strcpy( user.password , password );
-  free(password);
-  user.rol = rol;
-
-
-  // Student student = {
-  //   .code = code,
-  //   .name = get_stdin_name (),
-  //   .last_name = get_stdin_last_name (),
-  //   .carrer = get_stdin_carrer (),
-  //   .semester = get_stdin_semester ()
-  // };
-
+  for ( size_t i = 0 ; i < sizeof(list_user) / sizeof (User) ; i ++ ) {
+    printf ( 
+      "[%zu]: code: '%s', password: '%s' , rol : %u \n" 
+      ,i
+      ,list_user[ i ]->code
+      , list_user[ i ]->password 
+      ,list_user[ i ]->rol 
+    );
+  }
 
   return EXIT_SUCCESS;
 }

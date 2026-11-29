@@ -8,5 +8,4 @@ char * get_stdin_last_name ();
 char * get_stdin_carrer ();
 size_t get_stdin_semester ();
 
-
 #endif

@@ -19,7 +19,9 @@ TARGET = $(BUILD_DIR)/app
 
 SRCS = $(SRC_DIR)/app.c \
        $(SRC_DIR)/get_stdin_user.c \
-       $(SRC_DIR)/get_stdin_student.c
+       $(SRC_DIR)/get_stdin_student.c \
+       $(SRC_DIR)/user.c \
+       $(SRC_DIR)/utils.c 
 
 OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 
