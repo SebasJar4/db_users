@@ -12,8 +12,7 @@ LIBS = $(LIBS_DIR)/build/master.a
 
 TARGET = $(BUILD_DIR)/app
 
-SRCS = $(SRC_DIR)/main.c \
-       $(SRC_DIR)/app.c
+SRCS = $(SRC_DIR)/main.c 
 
 OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 
