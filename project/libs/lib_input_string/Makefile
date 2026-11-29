@@ -1,4 +1,3 @@
-
 SHELL := /bin/bash
 
 NAME := lib_input_string.a
@@ -32,6 +31,10 @@ EXAMPLE_BIN := $(BUILD_DIR)/example.out
 
 all: $(LIB)
 	@printf "Libreria %s ✅\n" "$(NAME)"
+
+debug:
+	@$(MAKE) fclean
+	@$(MAKE) CFLAGS="$(CFLAGS) -g -O0 -DDEBUG" all
 
 build-lib: $(LIB)
 
@@ -83,4 +86,4 @@ re:
 	@$(MAKE) fclean
 	@$(MAKE) all
 
-.PHONY: all build-lib example test clean fclean re
+.PHONY: all debug build-lib example test clean fclean re

@@ -32,10 +32,14 @@ all:
 	fi; \
 	rm -f "$$err_file"
 
+debug:
+	@$(MAKE) fclean
+	@$(MAKE) CFLAGS="$(CFLAGS) -g -O0 -DDEBUG" all
+
 build-lib: $(BUILD_DIR)/$(NAME)
 
 $(BUILD_DIR):
-	@mkdir -p $(BUILD_DIR)
+	@mkdir -p $@
 
 $(BUILD_DIR)/$(NAME): $(OBJ) | $(BUILD_DIR)
 	@$(AR) rcs $@ $^
@@ -64,4 +68,4 @@ fclean:
 
 re: fclean all
 
-.PHONY: all build-lib example clean fclean re
+.PHONY: all debug build-lib example clean fclean re
