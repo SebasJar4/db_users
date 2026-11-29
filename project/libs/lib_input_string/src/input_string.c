@@ -116,12 +116,12 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
 
   // infinitamente pedira al usuario hasta obtener un str valido segun los parametros de entrada
   while ( true ) {
-    printf( "Ingrese el %s > " , name_of_get );
+    printf( "Ingrese %s > " , name_of_get );
     tmp = get_str_stdin();
 
     // validar nombre
     if ( tmp == NULL ) {
-      print_input_exception( "!!Error, la entrada es invalida" );
+      print_input_exception( "La entrada es invalida" );
       free( tmp );
       continue;
     }
@@ -129,7 +129,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
       // validamos logitud de la cadena
     size = strlen( tmp );
     if ( size < min_characters || size > max_characters ) {
-      print_input_exception( "!!Error, el '%s' tiene que tener minimo %zu y maximo %zu caracteres, tiene %zu" , name_of_get , min_characters , max_characters, size );
+      print_input_exception( "El '%s' tiene que tener minimo %zu y maximo %zu caracteres, tiene %zu" , name_of_get , min_characters , max_characters, size );
       free( tmp );
       continue;
     } 
@@ -137,7 +137,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
     // validamos por regex 
       // (primero se valida si necesitamos lo regex, si no, no seguira con la cadena de ands, por ende, si es null el regex_validate_string, nunca entrara a la funcion)
     if ( need_regex && !validate_data( regex_validate_string , tmp ) ) {
-      print_input_exception( "!!Error, el %s es invalido... debe pasar esta expresion regular %s" , name_of_get , regex_validate_string );
+      print_input_exception( "El %s es invalido... debe pasar esta expresion regular %s" , name_of_get , regex_validate_string );
       free ( tmp );
       continue;
     }
@@ -150,7 +150,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
   char * name = malloc( (max_characters + 1) * sizeof(char) );
 
   if ( !name ) {
-    print_input_exception( "!!Error: Error de memoria, no se logro asignar" );
+    print_input_exception( "Error de memoria, no se logro asignar" );
     free( tmp );
     exit( EXIT_FAILURE );
   }

@@ -18,6 +18,6 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
 
 Parametros:
 
-El name_of_get es el nombre de lo que va a pedir y se imprimira en pantalla "Ingrese el <name_of_get> > ", el min_characters junto con el max_characters sera el filtro para decir si la cadena de txt es valida, el need_regex me dira si quiere o no validar con regex y de eso depende si salta una advertencia de que el regex_validate_string esta vacio, si dice que no la necesita lo puede dejar vacio. El regex_validate_string sirve para validar si pone true en need_regex por expresion regular extendida con POXI estandar... */ 
+El name_of_get es el nombre de lo que va a pedir y se imprimira en pantalla "Ingrese <name_of_get> > ", el min_characters junto con el max_characters sera el filtro para decir si la cadena de txt es valida, el need_regex me dira si quiere o no validar con regex y de eso depende si salta una advertencia de que el regex_validate_string esta vacio, si dice que no la necesita lo puede dejar vacio. El regex_validate_string sirve para validar si pone true en need_regex por expresion regular extendida con POXI estandar... */ 
 
 #endif

@@ -3,51 +3,69 @@
 
 #include<stdlib.h>
 
-typedef enum {
-  Administrator = 0,
-  Professor = 1,
-  Studient = 2
+typedef enum Rol {
+  ADMINISTRATOR = 0,
+  PROFESSOR, // por defecto es 1
+  STUDENT // por defecto es 2
 } Rol;
 
-#define SIZE_CODE 10
-#define SIZE_PASSWORD 20
-#define SIZE_NAME 20
-#define SIZE_LAST_NAME 20
-#define SIZE_CARRER 20
+#define ROL_MIN 0
+#define ROL_MAX 2
 
-#define MIN_SEMESTER 0
+
+#define MAX_CODE_LENGTH 10
+#define MIN_CODE_LENGTH 1
+#define CODE_REGEX_EXTEND "^[[:digit:]]{1,10}$"
+
+#define MAX_PASSWORD_LENGTH 20
+#define MIN_PASSWORD_LENGTH 3
+#define PASSWORD_REGEX_EXTEND_alpha "[[:alpa:]]"
+#define PASSWORD_REGEX_EXTEND_digit "[[:digit:]]"
+#define PASSWORD_REGEX_EXTEND_special_character "[!@#$%&_-]"
+
+#define MIN_NAME_LENGTH 3
+#define MAX_NAME_LENGTH 30
+#define NAME_REGEX_EXTEND "^[[:alpha:]]+( [[:alpha:]]+)*$"
+
+#define MAX_LAST_NAME_LENGTH 20
+#define MIN_LAST_NAME_LENGTH 3
+#define LAST_NAME_REGEX_EXTEND "^[[:alpha:]]+( [[:alpha:]]+)*$"
+
+#define MAX_CARRER_LENGTH 20
+#define MIN_CARRER_LENGTH 3
+#define CARRER_REGEX_EXTEND "^[[:alpha:]]+( [[:alpha:]]+)*$"
+
+#define MIN_SEMESTER 1
 #define MAX_SEMESTER 30
 
 #define MIN_GRADE 0
 #define MAX_GRADE 5
 
-#define MIN_NAME_LENGTH 3
-#define MAX_NAME_LENGTH 30
 
 typedef struct User {
-  char code[ SIZE_CODE + 1 ];
-  char password[ SIZE_PASSWORD + 1 ];
+  char code[ MAX_CARRER_LENGTH + 1 ];
+  char password[ MAX_PASSWORD_LENGTH + 1 ];
   Rol rol;
 } User;
 
 typedef struct Student {
-  char code[ SIZE_CODE + 1 ];
-  char name[ SIZE_NAME + 1 ];
-  char last_name [ SIZE_LAST_NAME + 1 ];
-  char carrer[ SIZE_CARRER + 1 ];
+  char code[ MAX_CODE_LENGTH + 1 ];
+  char name[ MAX_NAME_LENGTH + 1 ];
+  char last_name [ MAX_LAST_NAME_LENGTH + 1 ];
+  char carrer[ MAX_CARRER_LENGTH + 1 ];
   size_t semester;
 } Student;
 
 typedef struct Professor {
-  char code[ SIZE_CODE + 1 ];
-  char name[ SIZE_NAME + 1 ];
-  char last_name [ SIZE_LAST_NAME + 1 ];
+  char code[ MAX_CODE_LENGTH + 1 ];
+  char name[ MAX_NAME_LENGTH + 1 ];
+  char last_name [ MAX_LAST_NAME_LENGTH + 1 ];
 } Professor;
 
 typedef struct Administrator {
-  char code[ SIZE_CODE + 1 ];
-  char name[ SIZE_NAME + 1 ];
-  char last_name [ SIZE_LAST_NAME + 1 ];
+  char code[ MAX_CODE_LENGTH + 1 ];
+  char name[ MAX_NAME_LENGTH + 1 ];
+  char last_name [ MAX_LAST_NAME_LENGTH + 1 ];
 } Administrator;
 
 #endif
