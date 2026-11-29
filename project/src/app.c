@@ -15,7 +15,9 @@ int main ( void ) {
   User user;
 
   strcpy( user.code , code );
+  free(code);
   strcpy( user.password , password );
+  free(password);
   user.rol = rol;
 
 

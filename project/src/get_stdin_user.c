@@ -38,14 +38,14 @@ char * get_stdin_password(void) {
   assert(MIN_PASSWORD_LENGTH > 0 && MIN_PASSWORD_LENGTH <= MAX_PASSWORD_LENGTH && "Limites de password invalidos");
   
   char *password = NULL;
-  
+
   while (true) {
     password = get_x_string("la password", MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, false, NULL);
     
     // revisa si es null
     assert(password != NULL && "get_x_string devolvio NULL para password");
     
-    if (password_validator_regex(password)) break;
+    if ( password_validator_regex(password) ) break;
     // libera para repetir
     free(password);
     password = NULL;

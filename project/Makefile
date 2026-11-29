@@ -23,7 +23,7 @@ SRCS = $(SRC_DIR)/app.c \
 
 OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 
-.PHONY: all debug clean libs libs-debug
+.PHONY: all debug clean libs libs-debug valgrind
 
 all: libs $(TARGET)
 
@@ -39,7 +39,7 @@ debug: clean libs-debug
 
 $(LIBS):
 	$(MAKE) -C $(LIBS_DIR)
-	
+
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
@@ -48,7 +48,10 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 
 $(TARGET): $(OBJS) $(LIBS)
 	$(CC) $(CFLAGS) $(OBJS) $(LIBS) -o $(TARGET)
-	$(TARGET)
+# gdb $(TARGET)
+
+valgrind: all
+	valgrind $(TARGET)
 
 clean:
 	rm -rf $(BUILD_DIR)
