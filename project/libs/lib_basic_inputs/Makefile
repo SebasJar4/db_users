@@ -4,6 +4,7 @@ NAME = lib_basic_inputs.a
 
 CC = clang
 AR = ar
+ARFLAGS := rcs
 
 CFLAGS = -Wall -Wextra -Werror -std=c17
 
@@ -11,44 +12,60 @@ SRC_DIR = src
 INC_DIR = include
 BUILD_DIR = build
 
-SRC = $(SRC_DIR)/input_functions.c
-OBJ = $(SRC:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
+SRC = $(SRC_DIR)/basic_inputs.c \
+			$(SRC_DIR)/general_input_functions.c
+
+OBJ := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRC))
+
+LIB := $(BUILD_DIR)/$(NAME)
+
+# Example
+EXAMPLE_SRC := example.c
+EXAMPLE_OBJ := $(BUILD_DIR)/example.o
+EXAMPLE_BIN := $(BUILD_DIR)/example.out
 
 #=================
-# Reglas
+# Reglas principales
 #=================
 
-all:
-	@err_file=$$(mktemp); \
-	if $(MAKE) -s build-lib 2> "$$err_file"; then \
-		printf "Libreria %s ✅\n" "$(NAME)"; \
-	else \
-		printf "Libreria %s x\n" "$(NAME)"; \
-		cat "$$err_file"; \
-		rm -f "$$err_file"; \
-		exit 1; \
-	fi; \
-	rm -f "$$err_file"
+all: $(LIB)
+	@printf "Libreria %s ✅\n" "$(NAME)"
 
-build-lib: $(BUILD_DIR)/$(NAME)
+build-lib: $(LIB)
 
 $(BUILD_DIR):
-	@mkdir -p $(BUILD_DIR)
+	@mkdir -p $@
 
-$(BUILD_DIR)/$(NAME): $(OBJ) | $(BUILD_DIR)
-	@$(AR) rcs $@ $^
+#=================
+# Biblioteca
+#=================
+
+$(LIB): $(OBJ) | $(BUILD_DIR)
+	@rm -f $@
+	@$(AR) $(ARFLAGS) $@ $^
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	@$(CC) $(CFLAGS) -I$(INC_DIR) -I$(SRC_DIR) -c $< -o $@
+	@$(CC) $(CPPFLAGS) $(CFLAGS) -I$(INC_DIR) -c $< -o $@
 
 #=================
-# Ejemplo
+# Example
 #=================
 
-example: $(EXAMPLE)
+example: $(EXAMPLE_BIN)
+	@printf "Ejemplo compilado correctamente ✅\n"
 
-$(EXAMPLE): $(MAIN) $(BUILD_DIR)/$(NAME)
-	@$(CC) $(CFLAGS) -I$(INC_DIR) -I$(SRC_DIR) $(MAIN) $(BUILD_DIR)/$(NAME) -o $@
+$(EXAMPLE_OBJ): $(EXAMPLE_SRC) | $(BUILD_DIR)
+	@$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(EXAMPLE_BIN): $(EXAMPLE_OBJ) $(LIB)
+	@$(CC) $(CFLAGS) $^ -o $@
+
+#=================
+# Tests
+#=================
+
+test: $(EXAMPLE_BIN)
+	@./$(EXAMPLE_BIN)
 
 #=================
 # Limpieza
@@ -60,6 +77,8 @@ clean:
 fclean:
 	@rm -rf $(BUILD_DIR)
 
-re: fclean all
+re:
+	@$(MAKE) fclean
+	@$(MAKE) all
 
-.PHONY: all build-lib example clean fclean re
+.PHONY: all build-lib example test clean fclean re

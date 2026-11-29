@@ -6,6 +6,7 @@
 #include<regex.h>
 
 #include"input_string.h"
+#include"general_input_functions.h"
 
 bool valid_characters_for_ignorin_initial_spaces ( int c ) {
   char invalid_char[] = { ' ' , '\t' , '\0' };
@@ -20,7 +21,7 @@ char * get_str_stdin () {
   char *str = malloc( capacity * sizeof( char ) ); // recervamos memoria en el heap
   
   if ( str == NULL ) { // si no se pudo error...
-    fprintf( stderr , "!Error: el programa no logro recervar el malloc... ");
+    print_input_exception("!Error: el programa no logro recervar el malloc... ");
     exit( EXIT_FAILURE );
   }
 
@@ -40,7 +41,7 @@ char * get_str_stdin () {
    
       char *tmp = realloc( str , capacity * sizeof( char ) ); // pedimos el incremento
       if ( tmp == NULL ) { // si no error
-        fprintf( stderr , "!!Error, el programa no pudo incrementar el tama;o del array" );
+        print_input_exception( "!!Error, el programa no pudo incrementar el tama;o del array" );
         free( str );
         exit( EXIT_FAILURE );
       }
@@ -87,7 +88,7 @@ bool validate_data ( char * exp , char * str ) {
 
   // Revisamos si se compilo bien el compilador regex 
   if ( res != 0 ) {
-    fprintf( stderr , "Error al compilar la regex error respose: '%d'.\n" , res );
+    print_input_exception( "Error al compilar la regex error respose: '%d'.\n" , res );
     exit( 1 );
   }
   // revisamos si regex cumple la condicion de exp...
@@ -120,7 +121,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
 
     // validar nombre
     if ( tmp == NULL ) {
-      fprintf( stderr, "!!Error, la entrada es invalida" );
+      print_input_exception( "!!Error, la entrada es invalida" );
       free( tmp );
       continue;
     }
@@ -128,7 +129,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
       // validamos logitud de la cadena
     size = strlen( tmp );
     if ( size < min_characters || size > max_characters ) {
-      fprintf( stderr , "!!Error, el '%s' tiene que tener minimo %zu y maximo %zu caracteres, tiene %zu" , name_of_get , min_characters , max_characters, size );
+      print_input_exception( "!!Error, el '%s' tiene que tener minimo %zu y maximo %zu caracteres, tiene %zu" , name_of_get , min_characters , max_characters, size );
       free( tmp );
       continue;
     } 
@@ -136,7 +137,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
     // validamos por regex 
       // (primero se valida si necesitamos lo regex, si no, no seguira con la cadena de ands, por ende, si es null el regex_validate_string, nunca entrara a la funcion)
     if ( need_regex && !validate_data( regex_validate_string , tmp ) ) {
-      fprintf( stderr , "!!Error, el %s es invalido... debe pasar esta expresion regular %s" , name_of_get , regex_validate_string );
+      print_input_exception( "!!Error, el %s es invalido... debe pasar esta expresion regular %s" , name_of_get , regex_validate_string );
       free ( tmp );
       continue;
     }
@@ -149,7 +150,7 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
   char * name = malloc( (max_characters + 1) * sizeof(char) );
 
   if ( !name ) {
-    fprintf( stderr , "!!Error: Error de memoria, no se logro asignar" );
+    print_input_exception( "!!Error: Error de memoria, no se logro asignar" );
     free( tmp );
     exit( EXIT_FAILURE );
   }
