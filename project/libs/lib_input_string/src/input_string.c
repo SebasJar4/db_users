@@ -65,14 +65,18 @@ bool fill_array_of_stin ( char * arr , const size_t size_arr ) {
   assert( ( arr != NULL ) && ( size_arr > 0 ) );
 
   char *tmp = get_str_stdin();
+  if (tmp == NULL)
+    return false;
 
   size_t index = 0;
   for ( size_t i = 0 ; i < strlen( tmp ) ; i ++ ) {
-    arr[ index++ ] = tmp[ i ];
-    if ( index >= size_arr ) break;
+    if (index >= size_arr - 1)
+      break;
+    arr[index++] = tmp[i];
   }
 
-  arr[ index ] = '\0';
+  arr[index] = '\0';
+  free(tmp);
 
   return true;
 }
@@ -157,14 +161,15 @@ char * get_x_string ( char * name_of_get , size_t min_characters , size_t max_ch
 
   bool end = false;
   for ( size_t i = 0 ; i < max_characters ; i ++ ) {
-    
-    end = tmp[ i ] == '\0'; // validamos si ya se acabo la cadena tmp
-
-    if ( end ) name[ i ] = '\0'; // si se acabo rellenamos el resto de i con \0
-    else name[ i ] = tmp[ i ]; // de lo contrario seguimos rellenando con los caracteres de tmp
+    end = tmp[i] == '\0';
+    if (end) {
+      name[i] = '\0';
+      break;
+    }
+    name[i] = tmp[i];
   }
 
-  name[ max_characters + 1 ] = '\0';
+  name[max_characters] = '\0';
 
   free ( tmp );
 

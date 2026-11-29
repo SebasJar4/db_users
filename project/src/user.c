@@ -17,27 +17,17 @@ void users_init(void) {
     }
 }
 
-User * find_by_code ( char * code ) {
-  return hash_get( users_list , code );
+User *find_by_code(char *code) {
+  return users_list == NULL ? NULL : hash_get(users_list, code);
 }
 
 bool is_valid_code ( char * code ) {
   return validate_data( CODE_REGEX_EXTEND , code );
 }
 
-const User user_find_by_code ( char * code ) { 
-  
-  assert( is_valid_code( code ) && "Codigo invalido" );
-
-  User * tmp = find_by_code( code );
-
-  User user;
-  strcpy( user.code , tmp->code );
-  strcpy( user.password , tmp->password );
-  user.rol = tmp->rol;
-
-  const User return_user = user;
-  return return_user;
+User *user_find_by_code(char *code) {
+  assert(is_valid_code(code) && "Codigo invalido");
+  return find_by_code(code);
 }
 
 bool is_unique_code( char * code ) {
@@ -59,39 +49,72 @@ static char * get_unique_code() {
 }
 
 User * user_create () {
-  User * user;
-  
   char * code = get_unique_code(); // evita crear otro code 
+  char * password = get_stdin_password();
 
-  hash_insert( users_list , code , user ); // inserta usuario con key/code unique
-
-  if ( hash_get( users_list , code ) == NULL ) {
-    print_input_exception( "El user no se a;adio a el hash" );
+  User *user = malloc(sizeof(*user));
+  if (user == NULL) {
+    free(code);
+    free(password);
+    print_input_exception("No se pudo reservar memoria para el usuario");
     return NULL;
   }
 
-  strcpy( user->code , code );
-  free( code );
+  users_init();
+  if (users_list == NULL) {
+    free(code);
+    free(password);
+    free(user);
+    print_input_exception("No se pudo inicializar la tabla de usuarios");
+    return NULL;
+  }
 
-  char * password = get_stdin_password();
-  strcpy ( user->password , password );
-  free( password );
-
+  strcpy(user->code, code);
+  strcpy(user->password, password);
   user->rol = get_stdin_rol();
+
+  if (hash_insert(users_list, code, user) != 0) {
+    free(code);
+    free(password);
+    free(user);
+    print_input_exception("El usuario no se pudo agregar a la tabla");
+    return NULL;
+  }
+
+  free( code );
+  free( password );
 
   return user;
 }
 
-User ** users_listed () {
-  char ** keys = hash_get_keys( users_list );
-  User ** list = malloc( hash_size( users_list ) * sizeof( User ) );
+User **users_listed(size_t *count) {
+  if (users_list == NULL) {
+    if (count != NULL)
+      *count = 0;
+    return NULL;
+  }
 
-  for ( size_t i = 0 ; i < hash_size( users_list ) ; i ++ ) {
-    list[ i ] = find_by_code( keys[ i ] );
-    if ( list[ i ] == NULL ) {
-      fprintf( stderr , "Error, no se encontro la referencia para la key %s " , keys[ i ] );
+  *count = hash_size(users_list);
+  char **keys = hash_get_keys(users_list);
+  if (keys == NULL)
+    return NULL;
+
+  User **list = malloc(*count * sizeof(*list));
+  if (list == NULL) {
+    for (size_t i = 0; i < *count && keys[i] != NULL; i++)
+      free(keys[i]);
+    free(keys);
+    *count = 0;
+    return NULL;
+  }
+
+  for (size_t i = 0; i < *count; i++) {
+    list[i] = find_by_code(keys[i]);
+    if (list[i] == NULL) {
+      fprintf(stderr, "Error, no se encontro la referencia para la key %s ", keys[i]);
       press_enter_to_continue();
     }
+    free(keys[i]);
   }
 
   free( keys );

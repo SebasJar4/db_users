@@ -10,14 +10,14 @@
 
 int get_input_int ( char * complete_str_message ) {
   
-  assert( complete_str_message != NULL || strlen( complete_str_message ) > 0 ); // Evalue the string input
+  assert(complete_str_message != NULL && strlen(complete_str_message) > 0);
 
   int input;
   while ( true ) {
     // input
     printf( "@Ingrese %s > " , complete_str_message );
     int out_scan = scanf( "%d" , &input );
-    // limpieza_stdin();
+    limpieza_stdin();
     if ( out_scan == 1 ) { break; } // entrada correcta
     // Mensaje de error
     limpieza_stdin();
@@ -29,7 +29,7 @@ int get_input_int ( char * complete_str_message ) {
 
 double get_input_double ( char * complete_str_message ) {
 
-  assert( complete_str_message != NULL || strlen( complete_str_message ) > 0);
+  assert(complete_str_message != NULL && strlen(complete_str_message) > 0);
   double input;
   while ( 1 ) {
     // input
@@ -46,11 +46,13 @@ double get_input_double ( char * complete_str_message ) {
 
 bool get_yes_or_not( char *complete_str_message ) {
   
-  assert( complete_str_message != NULL || strlen( complete_str_message ) > 0 );
+  assert(complete_str_message != NULL && strlen(complete_str_message) > 0);
 
   int input;
-  char mss[100] = "(1 para si y 0 para no). ¿Desea ";
-  strcat( mss , complete_str_message );
+  char mss[160];
+  snprintf(mss, sizeof(mss),
+           "(1 para si y 0 para no). ¿Desea %s",
+           complete_str_message);
 
   while ( 1 ) {
     input = get_input_int( mss );

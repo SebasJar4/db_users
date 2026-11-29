@@ -1,4 +1,5 @@
 #include<stdlib.h>
+#include<assert.h>
 #include "utils.h"
 
 /* Helper interno para liberar punteros previos de forma segura */

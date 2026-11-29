@@ -44,7 +44,7 @@ typedef enum Rol {
 
 
 typedef struct User {
-  char code[ MAX_CARRER_LENGTH + 1 ];
+  char code[ MAX_CODE_LENGTH + 1 ];
   char password[ MAX_PASSWORD_LENGTH + 1 ];
   Rol rol;
 } User;

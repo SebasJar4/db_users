@@ -7,12 +7,14 @@
 
 int main ( void ) {
   printf("Bienvenido a la app \n");
-  
+
+  users_init();
   user_create();
 
-  User ** list_user = users_listed();
+  size_t count = 0;
+  User **list_user = users_listed(&count);
 
-  for ( size_t i = 0 ; i < sizeof(list_user) / sizeof (User) ; i ++ ) {
+  for (size_t i = 0; i < count; i++) {
     printf ( 
       "[%zu]: code: '%s', password: '%s' , rol : %u \n" 
       ,i
@@ -21,6 +23,12 @@ int main ( void ) {
       ,list_user[ i ]->rol 
     );
   }
+
+  for (size_t i = 0; i < count; i++)
+    free(list_user[i]);
+  free(list_user);
+  hash_destroy(users_list);
+  users_list = NULL;
 
   return EXIT_SUCCESS;
 }
