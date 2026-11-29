@@ -20,7 +20,7 @@ int get_input_int ( char * complete_str_message ) {
     limpieza_stdin();
     if ( out_scan == 1 ) { break; } // entrada correcta
     // Mensaje de error
-    limpieza_stdin();
+    // limpieza_stdin();
     print_input_exception("El valor de entrada es invalido");
   }
 

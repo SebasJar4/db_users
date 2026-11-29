@@ -22,7 +22,7 @@ typedef enum Rol {
 
 #define PASSWORD_REGEX_EXTEND_alpha "[[:alpha:]]"
 #define PASSWORD_REGEX_EXTEND_digit "[[:digit:]]"
-#define PASSWORD_REGEX_EXTEND_special_character "[!@#$%&_-]"
+#define PASSWORD_REGEX_EXTEND_special_character "[-!@#$%&_.]"
 
 #define MIN_NAME_LENGTH 3
 #define MAX_NAME_LENGTH 30

@@ -9,7 +9,10 @@ int main ( void ) {
   printf("Bienvenido a la app \n");
 
   users_init();
-  user_create();
+
+  for ( size_t i = 0; i < 2; i++ ) {
+    user_create();
+  }
 
   size_t count = 0;
   User **list_user = users_listed(&count);

@@ -63,7 +63,6 @@ Rol get_stdin_rol () {
     if ( rol >= ROL_MIN && rol <= ROL_MAX ) break; // rol ok
     
     // Error de input
-    limpieza_stdin();
     print_input_exception("El dato ingresado esta fuera de los limites, debe estar entre %d y %d, el valor ingresado fue %d" , ROL_MIN , ROL_MAX , rol );
   }
 
