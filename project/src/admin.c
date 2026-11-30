@@ -51,7 +51,10 @@ bool admin_create_user ( User * caller , const char *code , const char *password
     return false;
   }
 
-  user_set(user, code, password, rol);
+  if (user_set(user, code, password, rol) == NULL) {
+    free(user);
+    return false;
+  }
 
   return true;
 }

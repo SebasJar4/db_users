@@ -81,7 +81,7 @@ bool fill_array_of_stin ( char * arr , const size_t size_arr ) {
   return true;
 }
 
-bool validate_data ( char * exp , char * str ) {
+bool validate_data ( const char * exp , const char * str ) {
   // Validate input_strings
   assert( exp != NULL && "Puntero de la expresion regular invalido" );
   assert( str != NULL && "Puntero del string a validad invalido" );

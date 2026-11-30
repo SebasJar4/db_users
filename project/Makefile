@@ -22,7 +22,9 @@ SRCS = $(SRC_DIR)/app.c \
        $(SRC_DIR)/get_stdin_student.c \
        $(SRC_DIR)/user.c \
        $(SRC_DIR)/utils.c \
-			 $(SRC_DIR)/admin.c 
+			 $(SRC_DIR)/admin.c \
+       $(SRC_DIR)/save_info.c \
+       $(SRC_DIR)/recover_info.c
 
 OBJS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 

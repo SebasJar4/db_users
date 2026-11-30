@@ -31,15 +31,15 @@ static bool insert_user_in_hash( User * user ) {
   return true;
 }
 
-User *find_by_code(char *code) {
+static User *find_by_code(const char *code) {
   return users_list == NULL ? NULL : hash_get(users_list, code);
 }
 
-bool is_valid_code ( char * code ) {
+bool is_valid_code ( const char * code ) {
   return validate_data( CODE_REGEX_EXTEND , code );
 }
 
-User *user_find_by_code(char *code) {
+User *user_find_by_code(const char *code) {
   if (code == NULL) {
     print_input_exception("El código es nulo");
     return NULL;
@@ -48,7 +48,7 @@ User *user_find_by_code(char *code) {
 }
 
 
-bool is_unique_code( char * code ) {
+bool is_unique_code( const char * code ) {
   return find_by_code( code ) == NULL;
 }
 
@@ -66,7 +66,7 @@ static char * get_unique_code() {
   return code;
 }
 
-User * user_set ( User * user , char * code , char * password , Rol rol ) {
+User * user_set ( User * user , const char * code , const char * password , Rol rol ) {
   assert( user != NULL && "El usuario no puede ser nulo");
   assert( code != NULL && "El codigo no puede ser nulo");
   assert( password != NULL && "La contraseña no puede ser nula");
@@ -89,8 +89,17 @@ User * user_set ( User * user , char * code , char * password , Rol rol ) {
     return NULL;
   }  
 
-  strncpy( user->code , code , MAX_CODE_LENGTH );
-  strncpy( user->password , password , MAX_PASSWORD_LENGTH );
+  size_t code_length = strlen(code);
+  size_t password_length = strlen(password);
+  if (code_length > MAX_CODE_LENGTH ||
+      password_length < MIN_PASSWORD_LENGTH ||
+      password_length > MAX_PASSWORD_LENGTH) {
+    print_input_exception("El codigo o la contraseña excede los limites permitidos");
+    return NULL;
+  }
+
+  memcpy(user->code, code, code_length + 1);
+  memcpy(user->password, password, password_length + 1);
   user->rol = rol;
 
   if ( !insert_user_in_hash( user ) ) {

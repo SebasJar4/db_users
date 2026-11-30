@@ -84,7 +84,12 @@ Se penso en ua estructura jerarquica de la información
 
 Los directorios salen de la carpeta db, el directorio 0, 1, 2 corresponden a el administrador, profesor y estudiante en ese mismo orden.
 
-El archivo como tal que mapea todo el arbol de archivos sera users.bin, este contendra un `size_t` de la cantidad de usuarios registrados en las diferentes carpetas y archivos. Luego de ese numero hallaremos una `hast_table` (programada por nostros mimos sin libreria externa) que tendra como key el `Code` (**código ÚNICO**) de cada usuario con el value de una **`struct` de sesion** donde se encontrara su `Code`, `Password` y su `Rol`. ***Dependiendo del rol buscara el la carpeta y cargara segun el archivo una estructura u otra.*** 
+El archivo que mapea el arbol de datos sera `users.bin`. A nivel logico contiene
+los usuarios registrados y su `Code` (**codigo unico**), `Password` y `Rol`.
+La tabla hash se reconstruye en memoria al iniciar la aplicacion; el archivo
+no contiene la representacion interna de la hash ni sus punteros. La ficha de
+cada usuario se guardara posteriormente en la carpeta correspondiente a su
+rol.
 
 ~~~
 typedef struct Users {
@@ -149,6 +154,30 @@ se haran en archivos .bin
 #### hash_tables
 
 ![[./assets_de_planeacion/persistencia_hash_table]]
+
+### Persistencia implementada para usuarios
+
+La aplicacion crea la raiz `project/db/` y las carpetas `0`, `1` y `2` para
+los datos que se agregaran posteriormente. Por ahora, el indice de acceso se
+guarda en `project/db/users.bin` al cerrar la aplicacion y se recupera al
+iniciarla.
+
+El archivo de usuarios contiene la firma `DGAUSR1`, la version del formato
+(32 bits), la cantidad de registros (64 bits) y, por cada usuario, `code`
+(11 bytes), `password` (21 bytes) y el rol (32 bits). Los campos de texto se
+guardan con terminacion nula y relleno. No se guardan punteros ni la
+representacion interna de la tabla hash. La escritura usa un archivo temporal
+y lo renombra al finalizar para no reemplazar un archivo valido con una
+escritura parcial. La recuperacion valida el formato y los registros antes de
+cargarlos. Los enteros usan el orden de bytes de la maquina local, por lo que
+el archivo es para uso local y no se garantiza su intercambio entre
+arquitecturas distintas.
+
+La contraseña se conserva sin cifrar, como esta definido actualmente en el
+modelo del proyecto; este formato es solo para el prototipo local y no es
+apropiado para credenciales de produccion. Los archivos de perfil de
+administradores, profesores y estudiantes aun no se escriben porque esas
+operaciones CRUD no estan implementadas.
 
 >> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 
