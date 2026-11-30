@@ -2,6 +2,7 @@
 #define BASIC_STRUCts__
 
 #include<stdlib.h>
+#include "hash.h"
 
 typedef enum Rol {
   ADMINISTRATOR = 0,
@@ -74,5 +75,22 @@ typedef struct Materia {
   char name[ MAX_NAME_LENGTH + 1 ];
   float grade;
 } Materia;
+
+/* Contexto autenticado: user se presta de la tabla global y profile conserva
+ * el nombre visible. role_data.materias contiene Materia* para estudiantes;
+ * role_data.students contiene Student* para profesores.
+ */
+typedef struct Session {
+  User *user;
+  union {
+    Administrator administrator;
+    Professor professor;
+    Student student;
+  } profile;
+  union {
+    t_hash *materias;
+    t_hash *students;
+  } role_data;
+} Session;
 
 #endif

@@ -225,11 +225,18 @@ por lo que el formato no garantiza intercambio entre arquitecturas.
 Al iniciar, la aplicacion recupera usuarios y solicita codigo y contraseña.
 Las credenciales se verifican contra `users.bin`; tras tres intentos fallidos
 se cierra el programa. Si la base esta vacia, se crea el administrador demo
-con codigo `1` y contraseña `pass1234.`. El menu de administrador permite
-crear, actualizar, eliminar y listar usuarios (sin mostrar sus contraseñas);
-los menus de profesor y estudiante indican que sus operaciones aun no estan
-disponibles. La sesion activa es un puntero `User *` valido durante la
-ejecucion. La entrada de contraseña todavia se muestra en consola.
+con codigo `1` y contraseña `pass1234.`; si falta su perfil, se crea como
+`Administrador Demo`.
+
+Despues de autenticar, `Session` conserva el `User *` prestado de la tabla,
+carga el perfil y prepara los datos del rol. La interfaz muestra el nombre del
+perfil, pero el codigo sigue siendo la clave de autenticacion. El profesor
+carga una vez en memoria sus estudiantes asignados; puede consultarlos, ver
+sus materias y actualizar la nota de una materia existente. Cada cambio de
+asignacion o nota se persiste inmediatamente. El estudiante carga sus propias
+materias y puede consultar su perfil y notas, sin modificarlas. El menu de
+administrador permite gestionar cuentas y asignar o quitar estudiantes a
+profesores. La entrada de contraseña todavia se muestra en consola.
 
 >> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 
