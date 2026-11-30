@@ -191,6 +191,13 @@ Contiene la firma `DGAPRF1`, version (32 bits), codigo (11 bytes), nombre
 (31 bytes) y apellido (21 bytes). El archivo se escribe mediante un temporal
 con permisos privados y se valida antes de recuperar los campos.
 
+La lista de estudiantes asignados se guarda en
+`project/db/1/<codigo>/students.bin`, con firma `DGAPST1`, version, cantidad y
+una lista de codigos de 11 bytes. Al recuperar, cada codigo se resuelve a su
+perfil de estudiante y se conserva en un hash en memoria. Las operaciones de
+asignar y quitar estudiantes actualizan ese hash y persisten la lista en el
+mismo momento; no requieren releer el archivo para cada consulta.
+
 ### Persistencia del perfil de estudiante
 
 El perfil del estudiante se guarda en `project/db/2/<codigo>/user.bin`.

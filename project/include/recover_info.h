@@ -24,4 +24,7 @@ bool db_recover_administrator(const char *code, Administrator *administrator);
 /* Recupera y valida el perfil docente asociado a code. */
 bool db_recover_professor(const char *code, Professor *professor);
 
+/* Recupera perfiles de estudiantes asignados en un hash vacio; archivo ausente = lista vacia. */
+bool db_recover_professor_students(const Professor *professor, t_hash *students);
+
 #endif

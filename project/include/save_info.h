@@ -20,4 +20,7 @@ bool db_save_administrator(const Administrator *administrator);
 /* Persiste el perfil del profesor en db/1/<codigo>/user.bin. */
 bool db_save_professor(const Professor *professor);
 
+/* Persiste solo los codigos de estudiantes vinculados al profesor. */
+bool db_save_professor_students(const Professor *professor, t_hash *students);
+
 #endif
