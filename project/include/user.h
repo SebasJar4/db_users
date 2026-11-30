@@ -10,14 +10,23 @@ extern t_hash *users_list;
 
 
 void users_init(void);
+void free_users_list(void);
+
 bool is_unique_code( char * code );
 User * user_create ();
 User ** users_listed (size_t *count);
 
+User * user_set ( User * user , char * code , char * password , Rol rol ); // lo ingresa al hash_map y valida datos
+
+
+
 char * user_get_code ( User * user );
 char * user_get_password ( User * user );
-char * user_get_rol ( User * user );
+Rol * user_get_rol ( User * user );
 User *user_find_by_code(char *code);
+
+
+bool user_print_user ( User * user );
 
 
 #endif

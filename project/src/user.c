@@ -17,6 +17,20 @@ void users_init(void) {
     }
 }
 
+static bool insert_user_in_hash( User * user ) {
+  assert( user != NULL && "El usuario no puede ser nulo");
+  assert( users_list != NULL && "La tabla de usuarios no puede ser nula");
+
+  users_init();
+
+  if (hash_insert(users_list, user->code, user) != 0) {
+    print_input_exception("El usuario no se pudo agregar a la tabla");
+    return false;
+  }
+
+  return true;
+}
+
 User *find_by_code(char *code) {
   return users_list == NULL ? NULL : hash_get(users_list, code);
 }
@@ -26,9 +40,13 @@ bool is_valid_code ( char * code ) {
 }
 
 User *user_find_by_code(char *code) {
-  assert(is_valid_code(code) && "Codigo invalido");
-  return find_by_code(code);
+  if (code == NULL) {
+    print_input_exception("El código es nulo");
+    return NULL;
+  }
+  return hash_get(users_list, code);
 }
+
 
 bool is_unique_code( char * code ) {
   return find_by_code( code ) == NULL;
@@ -46,6 +64,40 @@ static char * get_unique_code() {
   }
 
   return code;
+}
+
+User * user_set ( User * user , char * code , char * password , Rol rol ) {
+  assert( user != NULL && "El usuario no puede ser nulo");
+  assert( code != NULL && "El codigo no puede ser nulo");
+  assert( password != NULL && "La contraseña no puede ser nula");
+  assert( rol >= ROL_MIN && rol <= ROL_MAX && "El rol no es valido");
+
+  if ( !is_valid_code( code ) ) {
+    print_input_exception("El codigo '%s' no es valido" , code);
+    return NULL;
+  }
+  
+  if ( !is_unique_code( code ) ) {
+    print_input_exception("El codigo '%s' ya existe en la db" , code);
+    return NULL;
+  }
+
+  if ( !validate_data( PASSWORD_REGEX_EXTEND_alpha , password ) ||
+       !validate_data( PASSWORD_REGEX_EXTEND_digit , password ) ||
+       !validate_data( PASSWORD_REGEX_EXTEND_special_character , password ) ) {
+    print_input_exception("La contraseña '%s' no es valida" , password);
+    return NULL;
+  }  
+
+  strncpy( user->code , code , MAX_CODE_LENGTH );
+  strncpy( user->password , password , MAX_PASSWORD_LENGTH );
+  user->rol = rol;
+
+  if ( !insert_user_in_hash( user ) ) {
+    return NULL;
+  }
+
+  return user;
 }
 
 User * user_create () {
@@ -73,11 +125,11 @@ User * user_create () {
   strcpy(user->password, password);
   user->rol = get_stdin_rol();
 
-  if (hash_insert(users_list, code, user) != 0) {
+  if ( !insert_user_in_hash( user ) ) {
     free(code);
     free(password);
     free(user);
-    print_input_exception("El usuario no se pudo agregar a la tabla");
+    print_input_exception("No se pudo insertar el usuario en la tabla");
     return NULL;
   }
 
@@ -119,4 +171,53 @@ User **users_listed(size_t *count) {
 
   free( keys );
   return list;
+}
+
+bool user_print_user ( User * user ) {
+  if ( user == NULL ) {
+    print_input_exception("El usuario es nulo");
+    return false;
+  }
+
+  printf("Usuario:\n");
+  printf(" - Codigo: %s\n", user->code);
+  printf(" - Password: %s\n", user->password);
+  printf(" - Rol: %d\n", user->rol);
+
+  return true;
+}
+
+char * user_get_code ( User * user ) {
+  if ( user == NULL ) {
+    print_input_exception("El usuario es nulo");
+    return NULL;
+  }
+  return user->code;
+}
+
+char * user_get_password ( User * user ) {
+  if ( user == NULL ) {
+    print_input_exception("El usuario es nulo");
+    return NULL;
+  }
+  return user->password;
+}
+
+Rol * user_get_rol ( User * user ) {
+  if ( user == NULL ) {
+    print_input_exception("El usuario es nulo");
+    return NULL;
+  }
+
+  return &user->rol;
+}
+
+void free_users_list ( ) {
+  size_t count = 0;
+  User **list_user = users_listed(&count);
+  for (size_t i = 0; i < count; i++)
+    free(list_user[i]);
+  free(list_user);
+  hash_destroy(users_list);
+  users_list = NULL;
 }
