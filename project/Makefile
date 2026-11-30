@@ -30,6 +30,7 @@ SRCS = $(SRC_DIR)/app.c \
 			 $(SRC_DIR)/professor_profile.c \
 			 $(SRC_DIR)/professor_students.c \
 			 $(SRC_DIR)/professor.c \
+			 $(SRC_DIR)/student.c \
 			 $(SRC_DIR)/recover_info.c \
 			 $(SRC_DIR)/login.c
 
