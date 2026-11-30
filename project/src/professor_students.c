@@ -363,17 +363,7 @@ bool db_professor_students_destroy(t_hash *students)
 {
   if (students == NULL)
     return false;
-  size_t count = hash_size(students);
-  char **keys = hash_get_keys(students);
-  if (keys == NULL) {
-    fprintf(stderr, "No se pudieron enumerar los perfiles para liberar el hash.\n");
-    return false;
-  }
-  for (size_t i = 0; i < count; i++) {
-    free(hash_get(students, keys[i]));
-    free(keys[i]);
-  }
-  free(keys);
+  hash_for_each_value(students, free);
   hash_destroy(students);
   return true;
 }

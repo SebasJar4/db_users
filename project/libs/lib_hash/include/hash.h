@@ -37,6 +37,9 @@
   /* Busca key y devuelve el valor prestado, o NULL si no existe. */
   void    *hash_get(t_hash *self, const char *key);
 
+  /* Llama callback una vez por valor; callback no debe modificar la tabla. */
+  void    hash_for_each_value(t_hash *self, void (*callback)(void *value));
+
   /* Elimina el nodo y su clave, pero no libera el valor. 0 indica exito. */
   int     hash_remove(t_hash *self, const char *key);
 

@@ -121,8 +121,24 @@ void *hash_get(t_hash *self, const char *key)
     return node->value;
 }
 
-/* Remove */
+/* Recorre los valores sin asignar un arreglo temporal de claves. */
+void hash_for_each_value(t_hash *self, void (*callback)(void *value))
+{
+    if (!self || !callback)
+        return;
 
+    for (size_t i = 0; i < self->capacity; i++)
+    {
+        t_node *current = self->buckets[i].first;
+        while (current)
+        {
+            callback(current->value);
+            current = current->next;
+        }
+    }
+}
+
+/* Remove */
 int hash_remove(t_hash *self, const char *key)
 {
     size_t      index;

@@ -1,0 +1,197 @@
+#include "professor.h"
+
+#include "get_stdin_user.h"
+#include "general_input_functions.h"
+#include "basic_inputs.h"
+#include "recover_info.h"
+#include "save_info.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Libera las materias recuperadas y su tabla hash. */
+static bool professor_destroy_materias(t_hash *materias)
+{
+  if (materias == NULL)
+    return true;
+
+  hash_for_each_value(materias, free);
+  hash_destroy(materias);
+  return true;
+}
+
+/* Recupera una vez las notas del alumno y devuelve el hash listo para consultar. */
+static t_hash *professor_load_materias(const Student *student)
+{
+  t_hash *materias = hash_new(16);
+  if (materias == NULL) {
+    fprintf(stderr, "No se pudo reservar la tabla de materias.\n");
+    return NULL;
+  }
+  if (!db_recover_materias(student, materias)) {
+    hash_destroy(materias);
+    return NULL;
+  }
+  return materias;
+}
+
+bool professor_list_students(t_hash *students)
+{
+  if (students == NULL) {
+    fprintf(stderr, "La lista de estudiantes asignados no esta disponible.\n");
+    return false;
+  }
+  size_t count = hash_size(students);
+  if (count == 0) {
+    printf("No tienes estudiantes asignados.\n");
+    return true;
+  }
+
+  char **codes = hash_get_keys(students);
+  if (codes == NULL) {
+    fprintf(stderr, "No se pudieron obtener los estudiantes asignados.\n");
+    return false;
+  }
+  printf("Estudiantes asignados:\n");
+  for (size_t i = 0; i < count; i++) {
+    Student *student = hash_get(students, codes[i]);
+    if (student == NULL) {
+      fprintf(stderr, "No se encontro el perfil del estudiante '%s'.\n", codes[i]);
+      for (size_t j = i; j < count; j++)
+        free(codes[j]);
+      for (size_t j = 0; j < i; j++)
+        free(codes[j]);
+      free(codes);
+      return false;
+    }
+    printf(" - %s %s (codigo %s)\n",
+           student->name, student->last_name, student->code);
+    free(codes[i]);
+  }
+  free(codes);
+  return true;
+}
+
+bool professor_list_student_grades(t_hash *students, const char *student_code)
+{
+  if (students == NULL || student_code == NULL) {
+    fprintf(stderr, "La consulta de notas no tiene datos suficientes.\n");
+    return false;
+  }
+  Student *student = hash_get(students, student_code);
+  if (student == NULL) {
+    fprintf(stderr, "El estudiante '%s' no esta asignado a este profesor.\n", student_code);
+    return false;
+  }
+
+  t_hash *materias = professor_load_materias(student);
+  if (materias == NULL)
+    return false;
+  size_t count = hash_size(materias);
+  if (count == 0) {
+    printf("El estudiante aun no tiene materias registradas.\n");
+    return professor_destroy_materias(materias);
+  }
+
+  char **codes = hash_get_keys(materias);
+  if (codes == NULL) {
+    fprintf(stderr, "No se pudieron enumerar las materias del estudiante.\n");
+    if (!professor_destroy_materias(materias))
+      fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+    return false;
+  }
+  printf("Materias y notas de %s %s:\n", student->name, student->last_name);
+  for (size_t i = 0; i < count; i++) {
+    Materia *materia = hash_get(materias, codes[i]);
+    if (materia == NULL) {
+      fprintf(stderr, "No se encontro la materia '%s'.\n", codes[i]);
+      for (size_t j = i; j < count; j++)
+        free(codes[j]);
+      for (size_t j = 0; j < i; j++)
+        free(codes[j]);
+      free(codes);
+      if (!professor_destroy_materias(materias))
+        fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+      return false;
+    }
+    printf(" - %s: %s, nota %.2f\n", materia->code, materia->name, materia->grade);
+    free(codes[i]);
+  }
+  free(codes);
+  return professor_destroy_materias(materias);
+}
+
+bool professor_update_student_grade(t_hash *students, const char *student_code,
+                                    const char *subject_code, float grade)
+{
+  if (students == NULL || student_code == NULL || subject_code == NULL ||
+      !isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE) {
+    fprintf(stderr, "La nota debe ser un valor finito entre %.0f y %.0f.\n",
+            (double)MIN_GRADE, (double)MAX_GRADE);
+    return false;
+  }
+  Student *student = hash_get(students, student_code);
+  if (student == NULL) {
+    fprintf(stderr, "El estudiante '%s' no esta asignado a este profesor.\n", student_code);
+    return false;
+  }
+
+  t_hash *materias = professor_load_materias(student);
+  if (materias == NULL)
+    return false;
+  Materia *materia = hash_get(materias, subject_code);
+  if (materia == NULL) {
+    fprintf(stderr, "No existe la materia '%s' para el estudiante.\n", subject_code);
+    if (!professor_destroy_materias(materias))
+      fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+    return false;
+  }
+
+  float previous_grade = materia->grade;
+  materia->grade = grade;
+  bool ok = db_save_materias(student, materias);
+  if (!ok)
+    materia->grade = previous_grade;
+  if (!professor_destroy_materias(materias))
+    ok = false;
+  return ok;
+}
+
+bool professor_run_menu(const Professor *professor, t_hash *students)
+{
+  if (professor == NULL || students == NULL) {
+    fprintf(stderr, "No se puede iniciar el menu sin perfil y asignaciones.\n");
+    return false;
+  }
+
+  int option;
+  do {
+    printf("\nSesion de profesor: %s %s\n", professor->name, professor->last_name);
+    printf("1. Consultar estudiantes asignados\n");
+    printf("2. Consultar materias y notas de un estudiante\n");
+    printf("3. Actualizar nota de una materia existente\n");
+    printf("0. Cerrar sesion y salir\n");
+    option = get_input_int("una opcion");
+
+    if (option == 1) {
+      professor_list_students(students);
+    } else if (option == 2) {
+      char *student_code = get_stdin_code();
+      professor_list_student_grades(students, student_code);
+      free(student_code);
+    } else if (option == 3) {
+      char *student_code = get_stdin_code();
+      char *subject_code = get_stdin_code();
+      double grade = get_input_double("la nueva nota");
+      professor_update_student_grade(students, student_code, subject_code, (float)grade);
+      free(subject_code);
+      free(student_code);
+    } else if (option != 0) {
+      printf("Opcion invalida.\n");
+    }
+  } while (option != 0);
+
+  return true;
+}
