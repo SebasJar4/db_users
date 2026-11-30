@@ -175,9 +175,18 @@ arquitecturas distintas.
 
 La contraseña se conserva sin cifrar, como esta definido actualmente en el
 modelo del proyecto; este formato es solo para el prototipo local y no es
-apropiado para credenciales de produccion. Los archivos de perfil de
-administradores, profesores y estudiantes aun no se escriben porque esas
-operaciones CRUD no estan implementadas.
+apropiado para credenciales de produccion. Los perfiles de administradores y
+profesores aun no se escriben porque esas operaciones CRUD no estan
+implementadas.
+
+### Persistencia del perfil de estudiante
+
+El perfil del estudiante se guarda en `project/db/2/<codigo>/user.bin`.
+Contiene la firma `DGASTU1`, version (32 bits), codigo (11 bytes), nombre
+(31 bytes), apellido (21 bytes), carrera (21 bytes) y semestre (64 bits).
+Los campos de texto usan terminacion nula y relleno; el archivo se valida
+antes de copiar los datos a la estructura en memoria. La escritura usa un
+temporal con permisos privados y lo renombra al completarse.
 
 ### Persistencia de materias y notas
 

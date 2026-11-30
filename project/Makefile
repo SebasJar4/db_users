@@ -25,6 +25,7 @@ SRCS = $(SRC_DIR)/app.c \
 			 $(SRC_DIR)/admin.c \
        $(SRC_DIR)/save_info.c \
        $(SRC_DIR)/notas.c \
+			 $(SRC_DIR)/student_profile.c \
 			 $(SRC_DIR)/recover_info.c \
 			 $(SRC_DIR)/login.c
 

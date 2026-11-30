@@ -15,4 +15,7 @@ bool db_recover_users(void);
  */
 bool db_recover_materias(const Student *student, t_hash *materias);
 
+/* Recupera el perfil asociado a code y lo copia en student solo si es valido. */
+bool db_recover_student(const char *code, Student *student);
+
 #endif
