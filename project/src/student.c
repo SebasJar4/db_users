@@ -1,6 +1,7 @@
 #include "student.h"
 
 #include "basic_inputs.h"
+#include "general_input_functions.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +9,7 @@
 bool student_print_profile(const Student *student)
 {
   if (student == NULL) {
-    fprintf(stderr, "No se puede mostrar un perfil de estudiante nulo.\n");
+    print_input_exception("No se puede mostrar un perfil de estudiante nulo.");
     return false;
   }
 
@@ -23,7 +24,7 @@ bool student_print_profile(const Student *student)
 bool student_list_grades(t_hash *materias)
 {
   if (materias == NULL) {
-    fprintf(stderr, "No se cargaron las materias del estudiante.\n");
+    print_input_exception("No se cargaron las materias del estudiante.");
     return false;
   }
   size_t count = hash_size(materias);
@@ -34,14 +35,14 @@ bool student_list_grades(t_hash *materias)
 
   char **codes = hash_get_keys(materias);
   if (codes == NULL) {
-    fprintf(stderr, "No se pudieron obtener las materias del estudiante.\n");
+    print_input_exception("No se pudieron obtener las materias del estudiante.");
     return false;
   }
   printf("Tus materias y notas:\n");
   for (size_t i = 0; i < count; i++) {
     Materia *materia = hash_get(materias, codes[i]);
     if (materia == NULL) {
-      fprintf(stderr, "No se encontro la materia '%s'.\n", codes[i]);
+      print_input_exception("No se encontro la materia '%s'.", codes[i]);
       for (size_t j = i; j < count; j++)
         free(codes[j]);
       for (size_t j = 0; j < i; j++)
@@ -59,7 +60,7 @@ bool student_list_grades(t_hash *materias)
 bool student_run_menu(const Student *student, t_hash *materias)
 {
   if (student == NULL || materias == NULL) {
-    fprintf(stderr, "No se puede iniciar el menu sin perfil y materias cargados.\n");
+    print_input_exception("No se puede iniciar el menu sin perfil y materias cargados.");
     return false;
   }
   if (!student_print_profile(student))
@@ -78,7 +79,7 @@ bool student_run_menu(const Student *student, t_hash *materias)
     } else if (option == 2) {
       student_list_grades(materias);
     } else if (option != 0) {
-      printf("Opcion invalida.\n");
+      print_input_exception("Opcion invalida.");
     }
   } while (option != 0);
 

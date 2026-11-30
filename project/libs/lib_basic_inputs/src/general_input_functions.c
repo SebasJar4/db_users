@@ -19,8 +19,11 @@ void limpieza_stdin( void ) {
 }
 
 void press_enter_to_continue( void ) {
-  printf("\n>> Presiona enter para continuar <<");
-  while( getchar() != '\n' ); 
+  int character;
+  printf("\n>> Presiona Enter para continuar <<");
+  fflush(stdout);
+  while ((character = getchar()) != '\n' && character != EOF) {
+  }
   printf("\n");
 } 
 
@@ -30,7 +33,7 @@ void print_input_exception(const char *format, ...) {
     va_list args;
     va_start(args, format);
 
-    printf("\n!!Error: ");
+    printf("\n!! Excepcion: ");
     vprintf(format, args);
 
     va_end(args);

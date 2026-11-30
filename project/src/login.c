@@ -2,6 +2,7 @@
 
 #include "get_stdin_user.h"
 #include "user.h"
+#include "general_input_functions.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -26,10 +27,10 @@ User *auth_login_user(void)
       return user;
     }
 
-    fprintf(stderr, "Credenciales incorrectas (intento %zu de %d).\n",
-            attempt, LOGIN_MAX_ATTEMPTS);
+    print_input_exception("Credenciales incorrectas (intento %zu de %d).",
+                          attempt, LOGIN_MAX_ATTEMPTS);
   }
 
-  fprintf(stderr, "Se alcanzo el maximo de intentos de inicio de sesion.\n");
+  print_input_exception("Se alcanzo el maximo de intentos de inicio de sesion.");
   return NULL;
 }

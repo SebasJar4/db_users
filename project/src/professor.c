@@ -27,11 +27,12 @@ static t_hash *professor_load_materias(const Student *student)
 {
   t_hash *materias = hash_new(16);
   if (materias == NULL) {
-    fprintf(stderr, "No se pudo reservar la tabla de materias.\n");
+    print_input_exception("No se pudo reservar la tabla de materias.");
     return NULL;
   }
   if (!db_recover_materias(student, materias)) {
     hash_destroy(materias);
+    print_input_exception("No se pudieron cargar las materias del estudiante.");
     return NULL;
   }
   return materias;
@@ -40,7 +41,7 @@ static t_hash *professor_load_materias(const Student *student)
 bool professor_print_profile(const Professor *professor)
 {
   if (professor == NULL) {
-    fprintf(stderr, "No se puede mostrar un perfil de profesor nulo.\n");
+    print_input_exception("No se puede mostrar un perfil de profesor nulo.");
     return false;
   }
   printf("Perfil del profesor:\n");
@@ -52,7 +53,7 @@ bool professor_print_profile(const Professor *professor)
 bool professor_list_students(t_hash *students)
 {
   if (students == NULL) {
-    fprintf(stderr, "La lista de estudiantes asignados no esta disponible.\n");
+    print_input_exception("La lista de estudiantes asignados no esta disponible.");
     return false;
   }
   size_t count = hash_size(students);
@@ -63,14 +64,14 @@ bool professor_list_students(t_hash *students)
 
   char **codes = hash_get_keys(students);
   if (codes == NULL) {
-    fprintf(stderr, "No se pudieron obtener los estudiantes asignados.\n");
+    print_input_exception("No se pudieron obtener los estudiantes asignados.");
     return false;
   }
   printf("Estudiantes asignados:\n");
   for (size_t i = 0; i < count; i++) {
     Student *student = hash_get(students, codes[i]);
     if (student == NULL) {
-      fprintf(stderr, "No se encontro el perfil del estudiante '%s'.\n", codes[i]);
+      print_input_exception("No se encontro el perfil del estudiante '%s'.", codes[i]);
       for (size_t j = i; j < count; j++)
         free(codes[j]);
       for (size_t j = 0; j < i; j++)
@@ -89,12 +90,12 @@ bool professor_list_students(t_hash *students)
 bool professor_list_student_grades(t_hash *students, const char *student_code)
 {
   if (students == NULL || student_code == NULL) {
-    fprintf(stderr, "La consulta de notas no tiene datos suficientes.\n");
+    print_input_exception("La consulta de notas no tiene datos suficientes.");
     return false;
   }
   Student *student = hash_get(students, student_code);
   if (student == NULL) {
-    fprintf(stderr, "El estudiante '%s' no esta asignado a este profesor.\n", student_code);
+    print_input_exception("El estudiante '%s' no esta asignado a este profesor.", student_code);
     return false;
   }
 
@@ -109,23 +110,23 @@ bool professor_list_student_grades(t_hash *students, const char *student_code)
 
   char **codes = hash_get_keys(materias);
   if (codes == NULL) {
-    fprintf(stderr, "No se pudieron enumerar las materias del estudiante.\n");
+    print_input_exception("No se pudieron enumerar las materias del estudiante.");
     if (!professor_destroy_materias(materias))
-      fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+      print_input_exception("La tabla de materias no se pudo liberar.");
     return false;
   }
   printf("Materias y notas de %s %s:\n", student->name, student->last_name);
   for (size_t i = 0; i < count; i++) {
     Materia *materia = hash_get(materias, codes[i]);
     if (materia == NULL) {
-      fprintf(stderr, "No se encontro la materia '%s'.\n", codes[i]);
+      print_input_exception("No se encontro la materia '%s'.", codes[i]);
       for (size_t j = i; j < count; j++)
         free(codes[j]);
       for (size_t j = 0; j < i; j++)
         free(codes[j]);
       free(codes);
       if (!professor_destroy_materias(materias))
-        fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+        print_input_exception("La tabla de materias no se pudo liberar.");
       return false;
     }
     printf(" - %s: %s, nota %.2f\n", materia->code, materia->name, materia->grade);
@@ -140,13 +141,13 @@ bool professor_update_student_grade(t_hash *students, const char *student_code,
 {
   if (students == NULL || student_code == NULL || subject_code == NULL ||
       !isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE) {
-    fprintf(stderr, "La nota debe ser un valor finito entre %.0f y %.0f.\n",
-            (double)MIN_GRADE, (double)MAX_GRADE);
+    print_input_exception("La nota debe ser un valor finito entre %.0f y %.0f.",
+                          (double)MIN_GRADE, (double)MAX_GRADE);
     return false;
   }
   Student *student = hash_get(students, student_code);
   if (student == NULL) {
-    fprintf(stderr, "El estudiante '%s' no esta asignado a este profesor.\n", student_code);
+    print_input_exception("El estudiante '%s' no esta asignado a este profesor.", student_code);
     return false;
   }
 
@@ -155,26 +156,30 @@ bool professor_update_student_grade(t_hash *students, const char *student_code,
     return false;
   Materia *materia = hash_get(materias, subject_code);
   if (materia == NULL) {
-    fprintf(stderr, "No existe la materia '%s' para el estudiante.\n", subject_code);
+    print_input_exception("No existe la materia '%s' para el estudiante.", subject_code);
     if (!professor_destroy_materias(materias))
-      fprintf(stderr, "La tabla de materias no se pudo liberar.\n");
+      print_input_exception("La tabla de materias no se pudo liberar.");
     return false;
   }
 
   float previous_grade = materia->grade;
   materia->grade = grade;
   bool ok = db_save_materias(student, materias);
-  if (!ok)
+  if (!ok) {
     materia->grade = previous_grade;
-  if (!professor_destroy_materias(materias))
+    print_input_exception("No se pudo guardar la nueva nota.");
+  }
+  if (!professor_destroy_materias(materias)) {
     ok = false;
+    print_input_exception("No se pudo liberar la tabla de materias.");
+  }
   return ok;
 }
 
 bool professor_run_menu(const Professor *professor, t_hash *students)
 {
   if (professor == NULL || students == NULL) {
-    fprintf(stderr, "No se puede iniciar el menu sin perfil y asignaciones.\n");
+    print_input_exception("No se puede iniciar el menu sin perfil y asignaciones.");
     return false;
   }
 
@@ -202,26 +207,26 @@ bool professor_run_menu(const Professor *professor, t_hash *students)
       double grade = get_input_double("la nueva nota");
       Student *student = hash_get(students, student_code);
       if (student == NULL) {
-        fprintf(stderr, "El estudiante no esta asignado a este profesor.\n");
+        print_input_exception("El estudiante no esta asignado a este profesor.");
       } else if (!isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE) {
-        fprintf(stderr, "La nota debe ser un valor finito entre 0 y 5.\n");
+        print_input_exception("La nota debe ser un valor finito entre 0 y 5.");
       } else {
         t_hash *materias = professor_load_materias(student);
         if (materias != NULL) {
           Materia *materia = hash_get(materias, subject_code);
           if (materia == NULL) {
-            fprintf(stderr, "No existe la materia '%s' para el estudiante.\n", subject_code);
+            print_input_exception("No existe la materia '%s' para el estudiante.", subject_code);
           } else {
             printf("\nCambio propuesto para %s %s (codigo %s):\n",
                    student->name, student->last_name, student->code);
             printf("  Nota de %s (%s): %.2f -> %.2f\n",
                    materia->name, materia->code, materia->grade, grade);
-            if (get_yes_or_not("confirmar el cambio de nota") &&
-                professor_update_student_grade(students, student_code,
-                                               subject_code, (float)grade))
+            if (!get_yes_or_not("confirmar el cambio de nota")) {
+              printf("No se realizaron cambios.\n");
+            } else if (professor_update_student_grade(students, student_code,
+                                                      subject_code, (float)grade)) {
               printf("La nota se actualizo correctamente.\n");
-            else
-              printf("No se guardaron cambios en la nota.\n");
+            }
           }
           professor_destroy_materias(materias);
         }
@@ -231,7 +236,7 @@ bool professor_run_menu(const Professor *professor, t_hash *students)
     } else if (option == 4) {
       professor_print_profile(professor);
     } else if (option != 0) {
-      printf("Opcion invalida.\n");
+      print_input_exception("Opcion invalida.");
     }
   } while (option != 0);
 

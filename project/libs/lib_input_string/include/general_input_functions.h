@@ -12,7 +12,7 @@ void limpieza_stdin( void );
 /* Espera a que el usuario presione Enter. */
 void press_enter_to_continue( void );
 
-/* Imprime un error con formato y espera confirmacion con Enter. */
+/* Imprime una excepcion con formato y espera confirmacion con Enter. */
 void print_input_exception( const char * format , ...);
 
 #endif

@@ -18,6 +18,8 @@
 #include "get_stdin_user.h"
 #include "get_stdin_student.h"
 #include "basic_inputs.h"
+#include "general_input_functions.h"
+#include "general_input_functions.h"
 #include "input_string.h"
 
 typedef union AppUserProfile {
@@ -100,7 +102,7 @@ static bool app_read_user_profile(Rol role, const char *code, AppUserProfile *pr
     return true;
   }
 
-  fprintf(stderr, "No se puede recopilar un perfil para un rol invalido.\n");
+  print_input_exception("No se puede recopilar un perfil para un rol invalido.");
   return false;
 }
 
@@ -116,7 +118,7 @@ static bool app_save_user_profile(Rol role, const AppUserProfile *profile)
     case STUDENT:
       return db_save_student(&profile->student);
     default:
-      fprintf(stderr, "No se puede guardar un perfil para un rol invalido.\n");
+      print_input_exception("No se puede guardar un perfil para un rol invalido.");
       return false;
   }
 }
@@ -149,7 +151,7 @@ static bool app_student_has_assignments(Session *session, const char *student_co
   size_t count = 0;
   User **accounts = admin_users_listed(session->user, &count);
   if (accounts == NULL) {
-    fprintf(stderr, "No se pudo consultar la lista de cuentas para validar asignaciones.\n");
+    print_input_exception("No se pudo consultar la lista de cuentas para validar asignaciones.");
     return false;
   }
 
@@ -164,8 +166,8 @@ static bool app_student_has_assignments(Session *session, const char *student_co
     if (students == NULL ||
         !db_recover_professor(accounts[i]->code, &professor) ||
         !db_recover_professor_students(&professor, students)) {
-      fprintf(stderr, "No se pudieron comprobar las asignaciones del profesor '%s'.\n",
-              accounts[i]->code);
+      print_input_exception("No se pudieron comprobar las asignaciones del profesor '%s'.",
+                            accounts[i]->code);
       if (students != NULL)
         db_professor_students_destroy(students);
       ok = false;
@@ -175,7 +177,7 @@ static bool app_student_has_assignments(Session *session, const char *student_co
     if (hash_get(students, student_code) != NULL)
       *has_assignments = true;
     if (!db_professor_students_destroy(students)) {
-      fprintf(stderr, "No se pudo liberar una lista de asignaciones.\n");
+      print_input_exception("No se pudo liberar una lista de asignaciones.");
       ok = false;
     }
   }
@@ -191,18 +193,18 @@ static void app_create_user(Session *session)
   Rol role = get_stdin_rol();
 
   if (!admin_create_user(session->user, code, password, role)) {
-    printf("No se pudo crear el usuario.\n");
+    print_input_exception("No se pudo crear el usuario.");
   } else {
     User *created_user = user_find_by_code(code);
     AppUserProfile profile;
     if (created_user == NULL ||
         !app_read_user_profile(role, code, &profile) ||
         !app_save_user_profile(role, &profile)) {
-      fprintf(stderr, "No se guardo el perfil; se revertira el alta del usuario.\n");
+      print_input_exception("No se guardo el perfil; se revertira el alta del usuario.");
       if (created_user != NULL &&
           !admin_user_delete(session->user, created_user))
-        fprintf(stderr, "No se pudo revertir el alta del usuario.\n");
-      printf("No se pudo crear el usuario.\n");
+        print_input_exception("No se pudo revertir el alta del usuario.");
+      print_input_exception("No se pudo crear el usuario.");
     } else {
       printf("Usuario y perfil creados correctamente.\n");
     }
@@ -218,7 +220,7 @@ static void app_update_user(Session *session)
   char *code = get_stdin_code_for("el codigo de la cuenta que se actualizara");
   User *user_to_update = user_find_by_code(code);
   if (user_to_update == NULL) {
-    printf("No existe un usuario con ese codigo.\n");
+    print_input_exception("No existe un usuario con ese codigo.");
     free(code);
     return;
   }
@@ -234,26 +236,26 @@ static void app_update_user(Session *session)
   bool can_continue = true;
 
   if (strcmp(user_to_update->code, "1") == 0 && role != ADMINISTRATOR) {
-    printf("El administrador demo debe conservar el rol administrador.\n");
+    print_input_exception("El administrador demo debe conservar el rol administrador.");
     can_continue = false;
   } else if (role_changed &&
              strcmp(user_to_update->code, session->user->code) == 0) {
-    printf("No se puede cambiar el rol de la sesion activa.\n");
+    print_input_exception("No se puede cambiar el rol de la sesion activa.");
     can_continue = false;
   } else if (previous_role == STUDENT && role_changed) {
     bool has_assignments = false;
     if (!app_student_has_assignments(session, user_to_update->code, &has_assignments)) {
-      fprintf(stderr, "No se puede cambiar el rol sin validar sus asignaciones.\n");
+      print_input_exception("No se puede cambiar el rol sin validar sus asignaciones.");
       can_continue = false;
     } else if (has_assignments) {
-      printf("Primero quita el estudiante de sus profesores asignados.\n");
+      print_input_exception("Primero quita el estudiante de sus profesores asignados.");
       can_continue = false;
     }
   }
 
   if (can_continue && role_changed &&
       !app_read_user_profile(role, user_to_update->code, &profile)) {
-    fprintf(stderr, "No se pudo recopilar el nuevo perfil; no se cambio la cuenta.\n");
+    print_input_exception("No se pudo recopilar el nuevo perfil; no se cambio la cuenta.");
     can_continue = false;
   }
 
@@ -274,11 +276,11 @@ static void app_update_user(Session *session)
     if (!get_yes_or_not("confirmar estos cambios")) {
       printf("No se realizaron cambios.\n");
     } else if (!admin_user_update(session->user, user_to_update, password, role)) {
-      printf("No se pudo actualizar el usuario.\n");
+      print_input_exception("No se pudo actualizar el usuario.");
     } else if (role_changed && !app_save_user_profile(role, &profile)) {
       user_to_update->rol = previous_role;
       memcpy(user_to_update->password, previous_password, sizeof(previous_password));
-      fprintf(stderr, "No se actualizo el perfil; se revirtieron los cambios de cuenta.\n");
+      print_input_exception("No se actualizo el perfil; se revirtieron los cambios de cuenta.");
     } else {
       printf("Usuario actualizado correctamente.\n");
     }
@@ -294,23 +296,25 @@ static void app_delete_user(Session *session)
   char *code = get_stdin_code_for("el codigo de la cuenta que se eliminara");
   User *user_to_delete = user_find_by_code(code);
   if (user_to_delete == NULL) {
-    printf("No existe un usuario con ese codigo.\n");
+    print_input_exception("No existe un usuario con ese codigo.");
   } else if (strcmp(user_to_delete->code, session->user->code) == 0 ||
              strcmp(user_to_delete->code, "1") == 0) {
-    printf("No se puede eliminar la cuenta activa ni el administrador demo.\n");
+    print_input_exception("No se puede eliminar la cuenta activa ni el administrador demo.");
   } else if (user_to_delete->rol == STUDENT) {
     bool has_assignments = false;
     if (!app_student_has_assignments(session, user_to_delete->code, &has_assignments)) {
-      fprintf(stderr, "No se puede eliminar el estudiante sin validar sus asignaciones.\n");
+      print_input_exception("No se puede eliminar el estudiante sin validar sus asignaciones.");
     } else if (has_assignments) {
-      printf("Primero quita el estudiante de sus profesores asignados.\n");
-    } else if (app_print_user_information(session, user_to_delete) &&
-               get_yes_or_not("eliminar este usuario") &&
-               admin_user_delete(session->user, user_to_delete)) {
-      printf("Usuario eliminado correctamente.\n");
+      print_input_exception("Primero quita el estudiante de sus profesores asignados.");
+    } else if (!app_print_user_information(session, user_to_delete)) {
+      print_input_exception("No se pudo mostrar la informacion; no se elimino el usuario.");
+    } else if (get_yes_or_not("eliminar este usuario")) {
+      if (admin_user_delete(session->user, user_to_delete))
+        printf("Usuario eliminado correctamente.\n");
     }
-  } else if (app_print_user_information(session, user_to_delete) &&
-             get_yes_or_not("eliminar este usuario")) {
+  } else if (!app_print_user_information(session, user_to_delete)) {
+    print_input_exception("No se pudo mostrar la informacion; no se elimino el usuario.");
+  } else if (get_yes_or_not("eliminar este usuario")) {
     if (admin_user_delete(session->user, user_to_delete))
       printf("Usuario eliminado correctamente.\n");
   }
@@ -329,7 +333,7 @@ static void app_list_users(Session *session)
   size_t count = 0;
   User **users = admin_users_listed(session->user, &count);
   if (users == NULL) {
-    fprintf(stderr, "No se pudo obtener la lista de usuarios.\n");
+    print_input_exception("No se pudo obtener la lista de usuarios.");
     return;
   }
 
@@ -349,7 +353,7 @@ static bool app_print_student_information(const Student *student)
 
   t_hash *materias = hash_new(16);
   if (materias == NULL) {
-    fprintf(stderr, "No se pudo reservar memoria para consultar las materias.\n");
+    print_input_exception("No se pudo reservar memoria para consultar las materias.");
     return false;
   }
   if (!db_recover_materias(student, materias)) {
@@ -364,14 +368,14 @@ static bool app_print_student_information(const Student *student)
   } else {
     char **codes = hash_get_keys(materias);
     if (codes == NULL) {
-      fprintf(stderr, "No se pudieron enumerar las materias del estudiante.\n");
+      print_input_exception("No se pudieron enumerar las materias del estudiante.");
       ok = false;
     } else {
       printf("  Materias y notas:\n");
       for (size_t i = 0; i < count; i++) {
         Materia *materia = hash_get(materias, codes[i]);
         if (materia == NULL) {
-          fprintf(stderr, "No se encontro la materia '%s'.\n", codes[i]);
+          print_input_exception("No se encontro la materia '%s'.", codes[i]);
           ok = false;
         } else {
           printf("    - %s: %s, nota %.2f\n",
@@ -391,7 +395,7 @@ static bool app_print_professor_students(const Professor *professor)
 {
   t_hash *students = hash_new(16);
   if (students == NULL) {
-    fprintf(stderr, "No se pudo reservar memoria para consultar asignaciones.\n");
+    print_input_exception("No se pudo reservar memoria para consultar asignaciones.");
     return false;
   }
   if (!db_recover_professor_students(professor, students)) {
@@ -406,14 +410,14 @@ static bool app_print_professor_students(const Professor *professor)
   } else {
     char **codes = hash_get_keys(students);
     if (codes == NULL) {
-      fprintf(stderr, "No se pudieron enumerar los estudiantes asignados.\n");
+      print_input_exception("No se pudieron enumerar los estudiantes asignados.");
       ok = false;
     } else {
       printf("  Estudiantes asignados:\n");
       for (size_t i = 0; i < count; i++) {
         Student *student = hash_get(students, codes[i]);
         if (student == NULL) {
-          fprintf(stderr, "No se encontro el perfil asignado '%s'.\n", codes[i]);
+          print_input_exception("No se encontro el perfil asignado '%s'.", codes[i]);
           ok = false;
         } else {
           printf("    Estudiante asignado:\n");
@@ -459,7 +463,7 @@ static bool app_print_user_information(Session *session, const User *user)
       return app_print_student_information(&profile);
     }
     default:
-      fprintf(stderr, "No se puede mostrar un usuario con rol invalido.\n");
+      print_input_exception("No se puede mostrar un usuario con rol invalido.");
       return false;
   }
 }
@@ -469,7 +473,7 @@ static void app_view_all_user_information(Session *session)
   size_t count = 0;
   User **users = admin_users_listed(session->user, &count);
   if (users == NULL) {
-    fprintf(stderr, "No se pudo obtener la lista de cuentas.\n");
+    print_input_exception("No se pudo obtener la lista de cuentas.");
     return;
   }
   if (count == 0)
@@ -482,7 +486,7 @@ static void app_view_all_user_information(Session *session)
   }
   free(users);
   if (!ok)
-    fprintf(stderr, "Algunos datos no pudieron recuperarse; revise los mensajes anteriores.\n");
+    print_input_exception("Algunos datos no pudieron recuperarse; revise los mensajes anteriores.");
 }
 
 static void app_view_user_by_code(Session *session)
@@ -490,9 +494,9 @@ static void app_view_user_by_code(Session *session)
   char *code = get_stdin_code_for("el codigo de la cuenta que desea consultar");
   User *user = user_find_by_code(code);
   if (user == NULL)
-    printf("No existe una cuenta con ese codigo.\n");
-  else
-    app_print_user_information(session, user);
+    print_input_exception("No existe una cuenta con ese codigo.");
+  else if (!app_print_user_information(session, user))
+    print_input_exception("No se pudo mostrar la informacion de esta cuenta.");
   free(code);
 }
 
@@ -515,7 +519,7 @@ static void app_print_session_profile(const Session *session)
       student_list_grades(session->role_data.materias);
       break;
     default:
-      fprintf(stderr, "El rol de la sesion no es valido.\n");
+      print_input_exception("El rol de la sesion no es valido.");
       break;
   }
 }
@@ -542,9 +546,9 @@ static bool app_confirm_assignment_change(const Professor *professor, t_hash *st
     }
     if (option == 2) {
       if (!professor_list_students(students))
-        fprintf(stderr, "No se pudo mostrar la lista de asignados.\n");
+        print_input_exception("No se pudo mostrar la lista de asignados.");
     } else {
-      printf("Opcion invalida.\n");
+      print_input_exception("Opcion invalida.");
     }
   }
 }
@@ -555,24 +559,26 @@ static void app_change_professor_assignment(bool assign)
   char *professor_code = get_stdin_code_for("el codigo del profesor");
   User *professor_account = user_find_by_code(professor_code);
   if (professor_account == NULL || professor_account->rol != PROFESSOR) {
-    fprintf(stderr, "El codigo indicado no pertenece a un profesor.\n");
+    print_input_exception("El codigo indicado no pertenece a un profesor.");
     free(professor_code);
     return;
   }
 
   Professor professor = {0};
   if (!db_recover_professor(professor_code, &professor)) {
+    print_input_exception("No se pudo cargar el perfil del profesor.");
     free(professor_code);
     return;
   }
   t_hash *students = hash_new(100);
   if (students == NULL) {
-    fprintf(stderr, "No se pudo reservar la lista de asignaciones.\n");
+    print_input_exception("No se pudo reservar la lista de asignaciones.");
     free(professor_code);
     return;
   }
   if (!db_recover_professor_students(&professor, students)) {
     db_professor_students_destroy(students);
+    print_input_exception("No se pudieron cargar las asignaciones del profesor.");
     free(professor_code);
     return;
   }
@@ -587,7 +593,7 @@ static void app_change_professor_assignment(bool assign)
   char *student_code = get_stdin_code_for("el codigo del estudiante");
   User *student_account = user_find_by_code(student_code);
   if (assign && (student_account == NULL || student_account->rol != STUDENT)) {
-    fprintf(stderr, "Solo se pueden asignar cuentas con rol de estudiante.\n");
+    print_input_exception("Solo se pueden asignar cuentas con rol de estudiante.");
     db_professor_students_destroy(students);
     free(student_code);
     free(professor_code);
@@ -597,14 +603,16 @@ static void app_change_professor_assignment(bool assign)
   Student *student = NULL;
   if (assign) {
     if (hash_get(students, student_code) != NULL) {
-      fprintf(stderr, "El estudiante ya esta asignado a este profesor.\n");
+      print_input_exception("El estudiante ya esta asignado a este profesor.");
     } else if (db_recover_student(student_code, &new_student)) {
       student = &new_student;
+    } else {
+      print_input_exception("No se pudo cargar el perfil del estudiante.");
     }
   } else {
     student = hash_get(students, student_code);
     if (student == NULL)
-      fprintf(stderr, "El estudiante no esta asignado a este profesor.\n");
+      print_input_exception("El estudiante no esta asignado a este profesor.");
   }
 
   if (student != NULL &&
@@ -614,9 +622,11 @@ static void app_change_professor_assignment(bool assign)
                      : db_professor_unassign_student(&professor, students, student_code);
     if (changed)
       printf("La asignacion del estudiante se actualizo correctamente.\n");
+    else
+      print_input_exception("No se pudo actualizar la asignacion.");
   }
   if (!db_professor_students_destroy(students))
-    fprintf(stderr, "No se pudo liberar la lista de asignaciones.\n");
+    print_input_exception("No se pudo liberar la lista de asignaciones.");
   free(student_code);
   free(professor_code);
 }
@@ -626,22 +636,23 @@ static bool app_load_student_subjects(const char *student_code, Student *student
 {
   User *account = user_find_by_code(student_code);
   if (account == NULL || account->rol != STUDENT) {
-    fprintf(stderr, "El codigo indicado no pertenece a una cuenta de estudiante.\n");
+    print_input_exception("El codigo indicado no pertenece a una cuenta de estudiante.");
     return false;
   }
   if (!db_recover_student(student_code, student)) {
-    fprintf(stderr, "No se pudo recuperar el perfil del estudiante.\n");
+    print_input_exception("No se pudo recuperar el perfil del estudiante.");
     return false;
   }
   *materias = hash_new(16);
   if (*materias == NULL) {
-    fprintf(stderr, "No se pudo reservar memoria para las materias.\n");
+    print_input_exception("No se pudo reservar memoria para las materias.");
     return false;
   }
   if (!db_recover_materias(student, *materias)) {
     hash_for_each_value(*materias, free);
     hash_destroy(*materias);
     *materias = NULL;
+    print_input_exception("No se pudieron recuperar las materias del estudiante.");
     return false;
   }
   return true;
@@ -666,7 +677,7 @@ static void app_manage_student_subject(bool add)
   if (add) {
     char *subject_code = get_stdin_code_for("el codigo de la materia que se agregara");
     if (hash_get(materias, subject_code) != NULL) {
-      fprintf(stderr, "El estudiante ya tiene una materia con ese codigo.\n");
+      print_input_exception("El estudiante ya tiene una materia con ese codigo.");
     } else {
       char *subject_name = get_x_string("el nombre de la materia",
                                         MIN_NAME_LENGTH, MAX_NAME_LENGTH,
@@ -675,12 +686,12 @@ static void app_manage_student_subject(bool add)
       do {
         grade = get_input_double("la nota inicial (entre 0 y 5)");
         if (!isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE)
-          fprintf(stderr, "La nota debe ser un valor finito entre 0 y 5.\n");
+          print_input_exception("La nota debe ser un valor finito entre 0 y 5.");
       } while (!isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE);
 
       Materia *materia = calloc(1, sizeof(*materia));
       if (materia == NULL) {
-        fprintf(stderr, "No hay memoria para crear la materia.\n");
+        print_input_exception("No hay memoria para crear la materia.");
       } else {
         strcpy(materia->code, subject_code);
         strcpy(materia->name, subject_name);
@@ -691,15 +702,15 @@ static void app_manage_student_subject(bool add)
                materia->code, materia->name, materia->grade);
         if (get_yes_or_not("confirmar el alta de esta materia")) {
           if (hash_insert(materias, materia->code, materia) != 0) {
-            fprintf(stderr, "No se pudo agregar la materia en memoria.\n");
+            print_input_exception("No se pudo agregar la materia en memoria.");
             free(materia);
           } else if (!db_save_materias(&student, materias)) {
             if (hash_remove(materias, materia->code) == 0) {
               free(materia);
             } else {
-              fprintf(stderr, "No se pudo revertir la materia en memoria.\n");
+              print_input_exception("No se pudo revertir la materia en memoria.");
             }
-            fprintf(stderr, "No se guardo la materia; se cancelo el cambio.\n");
+            print_input_exception("No se guardo la materia; se cancelo el cambio.");
           } else {
             printf("Materia agregada correctamente.\n");
           }
@@ -715,7 +726,7 @@ static void app_manage_student_subject(bool add)
     char *subject_code = get_stdin_code_for("el codigo de la materia que se quitara");
     Materia *materia = hash_get(materias, subject_code);
     if (materia == NULL) {
-      fprintf(stderr, "No existe esa materia para el estudiante.\n");
+      print_input_exception("No existe esa materia para el estudiante.");
     } else {
       printf("\nCambio propuesto para %s %s (codigo %s):\n",
              student.name, student.last_name, student.code);
@@ -723,13 +734,13 @@ static void app_manage_student_subject(bool add)
              materia->code, materia->name, materia->grade);
       if (get_yes_or_not("confirmar la eliminacion de esta materia")) {
         if (hash_remove(materias, subject_code) != 0) {
-          fprintf(stderr, "No se pudo quitar la materia de memoria.\n");
+          print_input_exception("No se pudo quitar la materia de memoria.");
         } else if (!db_save_materias(&student, materias)) {
           if (hash_insert(materias, materia->code, materia) != 0) {
-            fprintf(stderr, "No se pudo restaurar la materia en memoria.\n");
+            print_input_exception("No se pudo restaurar la materia en memoria.");
             free(materia);
           }
-          fprintf(stderr, "No se guardo la eliminacion; se cancelo el cambio.\n");
+          print_input_exception("No se guardo la eliminacion; se cancelo el cambio.");
         } else {
           free(materia);
           printf("Materia eliminada correctamente.\n");
@@ -808,7 +819,7 @@ static bool app_run_role_menu(Session *session)
       case 0:
         break;
       default:
-        printf("Opcion invalida.\n");
+        print_input_exception("Opcion invalida.");
         break;
     }
   } while (option != 0);
@@ -821,21 +832,21 @@ static bool app_ensure_demo_administrator_profile(const User *root)
   char path[sizeof("db/0/") + MAX_CODE_LENGTH + sizeof(".bin")];
   int length = snprintf(path, sizeof(path), "db/0/%s.bin", root->code);
   if (length < 0 || (size_t)length >= sizeof(path)) {
-    fprintf(stderr, "La ruta del perfil administrador es demasiado larga.\n");
+    print_input_exception("La ruta del perfil administrador es demasiado larga.");
     return false;
   }
 
   struct stat info;
   if (stat(path, &info) == 0) {
     if (!S_ISREG(info.st_mode)) {
-      fprintf(stderr, "La ruta del perfil administrador no es un archivo regular.\n");
+      print_input_exception("La ruta del perfil administrador no es un archivo regular.");
       return false;
     }
     return true;
   }
   if (errno != ENOENT) {
-    fprintf(stderr, "No se pudo consultar el perfil inicial '%s': %s\n",
-            path, strerror(errno));
+    print_input_exception("No se pudo consultar el perfil inicial '%s': %s",
+                          path, strerror(errno));
     return false;
   }
 
@@ -850,6 +861,7 @@ int main ( void ) {
   printf("Bienvenido a la app \n");
 
   if (!db_recover_users()) {
+    print_input_exception("No se pudieron recuperar las cuentas.");
     free_users_list();
     return EXIT_FAILURE;
   }
@@ -858,7 +870,12 @@ int main ( void ) {
   User *root = user_find_by_code("1");
   if (root == NULL) {
     root = calloc(1, sizeof(*root));
-    if (root == NULL || user_set(root, "1", "pass1234.", ADMINISTRATOR) == NULL) {
+    if (root == NULL) {
+      print_input_exception("No hay memoria para inicializar el administrador demo.");
+      free_users_list();
+      return EXIT_FAILURE;
+    }
+    if (user_set(root, "1", "pass1234.", ADMINISTRATOR) == NULL) {
       free(root);
       free_users_list();
       return EXIT_FAILURE;
@@ -867,17 +884,19 @@ int main ( void ) {
 
 
   if (root->rol != ADMINISTRATOR) {
-    fprintf(stderr, "El usuario inicial '1' no tiene rol de administrador.\n");
+    print_input_exception("El usuario inicial '1' no tiene rol de administrador.");
     free_users_list();
     return EXIT_FAILURE;
   }
 
   if (!app_ensure_demo_administrator_profile(root)) {
+    print_input_exception("No se pudo inicializar el perfil del administrador demo.");
     free_users_list();
     return EXIT_FAILURE;
   }
 
   if (!db_save_users()) {
+    print_input_exception("No se pudieron guardar las cuentas.");
     free_users_list();
     return EXIT_FAILURE;
   }
@@ -890,13 +909,25 @@ int main ( void ) {
 
   Session session;
   if (!session_open(&session, authenticated_user)) {
+    print_input_exception("No se pudieron cargar los datos de la sesion.");
     free_users_list();
     return EXIT_FAILURE;
   }
   bool menu_ok = app_run_role_menu(&session);
   bool session_closed = session_close(&session);
 
-  if (!db_save_users() || !menu_ok || !session_closed) {
+  if (!db_save_users()) {
+    print_input_exception("No se pudieron guardar las cuentas al cerrar la sesion.");
+    free_users_list();
+    return EXIT_FAILURE;
+  }
+  if (!menu_ok) {
+    print_input_exception("El menu del usuario no pudo terminar correctamente.");
+    free_users_list();
+    return EXIT_FAILURE;
+  }
+  if (!session_closed) {
+    print_input_exception("No se pudo liberar correctamente la sesion.");
     free_users_list();
     return EXIT_FAILURE;
   }

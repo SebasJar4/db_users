@@ -248,7 +248,8 @@ valor que se modificara. En la confirmacion de asignaciones se puede volver a
 consultar la lista actual de estudiantes del profesor. Las contrasenas nunca se
 muestran en las vistas ni en los resumenes de cambios. La entrada de
 contraseña todavia se muestra en consola. Cada solicitud de codigo indica si
-se refiere a una cuenta, un profesor, un estudiante o una materia.
+se refiere a una cuenta, un profesor, un estudiante o una materia. Las
+excepciones de los menus esperan que se presione Enter antes de continuar.
 
 >> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 
