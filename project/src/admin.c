@@ -3,6 +3,7 @@
 #include"user.h"
 #include"hash.h"
 #include"general_input_functions.h"
+#include "input_string.h"
 
 #include <assert.h>
 #include <string.h>
@@ -69,7 +70,17 @@ bool admin_user_update ( User * caller , User *user_to_update, const char *new_p
   assert( new_password != NULL && "La contraseña no puede ser nula");
   assert( new_rol >= ROL_MIN && new_rol <= ROL_MAX && "El rol no es valido");
 
-  strncpy( user_to_update->password , new_password , MAX_PASSWORD_LENGTH );
+  size_t password_length = strlen(new_password);
+  if (password_length < MIN_PASSWORD_LENGTH ||
+      password_length > MAX_PASSWORD_LENGTH ||
+      !validate_data(PASSWORD_REGEX_EXTEND_alpha, new_password) ||
+      !validate_data(PASSWORD_REGEX_EXTEND_digit, new_password) ||
+      !validate_data(PASSWORD_REGEX_EXTEND_special_character, new_password)) {
+    print_input_exception("La contraseña nueva no cumple los requisitos");
+    return false;
+  }
+
+  memcpy(user_to_update->password, new_password, password_length + 1);
   user_to_update->rol = new_rol;
 
   return true;
