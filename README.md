@@ -175,9 +175,7 @@ arquitecturas distintas.
 
 La contraseña se conserva sin cifrar, como esta definido actualmente en el
 modelo del proyecto; este formato es solo para el prototipo local y no es
-apropiado para credenciales de produccion. Los perfiles de profesores aun no
-se escriben porque esas operaciones CRUD no estan
-implementadas.
+apropiado para credenciales de produccion.
 
 ### Persistencia del perfil de administrador
 
@@ -185,6 +183,13 @@ El perfil del administrador se guarda en `project/db/0/<codigo>.bin`.
 Contiene la firma `DGAADM1`, version (32 bits), codigo (11 bytes), nombre
 (31 bytes) y apellido (21 bytes). Los textos se guardan con terminacion nula
 y relleno; el perfil recuperado se valida antes de copiarse a memoria.
+
+### Persistencia del perfil de profesor
+
+El perfil del profesor se guarda en `project/db/1/<codigo>/user.bin`.
+Contiene la firma `DGAPRF1`, version (32 bits), codigo (11 bytes), nombre
+(31 bytes) y apellido (21 bytes). El archivo se escribe mediante un temporal
+con permisos privados y se valida antes de recuperar los campos.
 
 ### Persistencia del perfil de estudiante
 

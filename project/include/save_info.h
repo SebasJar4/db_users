@@ -17,4 +17,7 @@ bool db_save_materias(const Student *student, t_hash *materias);
 /* Persiste el perfil del administrador en db/0/<codigo>.bin. */
 bool db_save_administrator(const Administrator *administrator);
 
+/* Persiste el perfil del profesor en db/1/<codigo>/user.bin. */
+bool db_save_professor(const Professor *professor);
+
 #endif

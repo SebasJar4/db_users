@@ -21,4 +21,7 @@ bool db_recover_student(const char *code, Student *student);
 /* Recupera y valida el perfil administrativo asociado a code. */
 bool db_recover_administrator(const char *code, Administrator *administrator);
 
+/* Recupera y valida el perfil docente asociado a code. */
+bool db_recover_professor(const char *code, Professor *professor);
+
 #endif
