@@ -8,6 +8,7 @@
 #include"input_string.h"
 #include"general_input_functions.h"
 
+/* Devuelve false para espacio, tabulador y NUL; true para los demas caracteres. */
 bool valid_characters_for_ignorin_initial_spaces ( int c ) {
   char invalid_char[] = { ' ' , '\t' , '\0' };
   for ( size_t i = 0 ; i < (sizeof( invalid_char ) / sizeof( invalid_char[0] )) ; i ++ ) 

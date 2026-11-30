@@ -21,6 +21,7 @@
 
 static const unsigned char db_magic[8] = {'D', 'G', 'A', 'U', 'S', 'R', '1', '\0'};
 
+/* Crea un directorio con permisos privados o confirma que ya exista como directorio. */
 static bool db_ensure_directory(const char *path)
 {
   struct stat info;
@@ -32,6 +33,7 @@ static bool db_ensure_directory(const char *path)
   return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
+/* Prepara el directorio de datos y las subcarpetas asociadas a roles. */
 static bool db_ensure_layout(void)
 {
   static const char *role_directories[] = {"db/0", "db/1", "db/2"};
@@ -45,6 +47,7 @@ static bool db_ensure_layout(void)
   return true;
 }
 
+/* Verifica que los campos de user coincidan con key y sean seguros para serializar. */
 static bool db_user_is_serializable(const User *user, const char *key)
 {
   if (user == NULL || key == NULL ||
@@ -63,6 +66,7 @@ static bool db_user_is_serializable(const User *user, const char *key)
          validate_data(PASSWORD_REGEX_EXTEND_special_character, user->password);
 }
 
+/* Escribe un registro de ancho fijo sin serializar punteros de la estructura. */
 static bool db_write_user(FILE *file, const User *user)
 {
   char code[MAX_CODE_LENGTH + 1] = {0};

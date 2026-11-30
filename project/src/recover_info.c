@@ -16,6 +16,7 @@
 
 static const unsigned char db_magic[8] = {'D', 'G', 'A', 'U', 'S', 'R', '1', '\0'};
 
+/* Valida los campos de un usuario recuperado antes de insertarlo en la tabla. */
 static bool db_user_is_valid(const User *user)
 {
   if (memchr(user->code, '\0', sizeof(user->code)) == NULL ||
@@ -32,6 +33,7 @@ static bool db_user_is_valid(const User *user)
          validate_data(PASSWORD_REGEX_EXTEND_special_character, user->password);
 }
 
+/* Libera los registros temporales leidos, incluidos los que no llegaron a validarse. */
 static void db_release_records(User **records, size_t count)
 {
   if (records == NULL)

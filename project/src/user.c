@@ -8,7 +8,7 @@
 #include<string.h>
 #include<stdio.h>
 
-// tenemos hast_t users_list
+// Tabla global que mantiene los usuarios durante la ejecucion.
 t_hash *users_list = NULL;
 
 void users_init(void) {
@@ -17,6 +17,7 @@ void users_init(void) {
     }
 }
 
+/* Inserta el usuario en la tabla global y reporta errores de insercion. */
 static bool insert_user_in_hash( User * user ) {
   assert( user != NULL && "El usuario no puede ser nulo");
   assert( users_list != NULL && "La tabla de usuarios no puede ser nula");
@@ -31,10 +32,12 @@ static bool insert_user_in_hash( User * user ) {
   return true;
 }
 
+/* Busca una clave en la tabla ya inicializada sin emitir mensajes. */
 static User *find_by_code(const char *code) {
   return users_list == NULL ? NULL : hash_get(users_list, code);
 }
 
+/* Valida el formato del codigo antes de insertarlo en la tabla de usuarios. */
 bool is_valid_code ( const char * code ) {
   return validate_data( CODE_REGEX_EXTEND , code );
 }
@@ -52,6 +55,7 @@ bool is_unique_code( const char * code ) {
   return find_by_code( code ) == NULL;
 }
 
+/* Solicita codigos hasta recibir uno que no este registrado. */
 static char * get_unique_code() {
   char * code; 
   

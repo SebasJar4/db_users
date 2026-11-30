@@ -3,6 +3,9 @@
 
 #include <stdbool.h>
 
+/* Recupera users.bin a una tabla vacia; si el archivo no existe, deja la tabla vacia.
+ * Retorna false si el formato, los registros o una operacion de memoria fallan.
+ */
 bool db_recover_users(void);
 
 #endif

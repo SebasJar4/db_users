@@ -8,7 +8,7 @@
 #include <assert.h>
 #include <string.h>
 
-// proteccion para que solo un administrador pueda crear otro administrador
+/* Comprueba permisos antes de permitir operaciones administrativas sobre usuarios. */
 static bool is_an_admin ( User * caller ) {
   assert( caller != NULL && "El usuario que llama no puede ser nulo");
 

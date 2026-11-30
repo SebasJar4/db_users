@@ -15,6 +15,7 @@ char * get_stdin_code(void) {
   return get_x_string("el codigo", MIN_CODE_LENGTH, MAX_CODE_LENGTH, true, CODE_REGEX_EXTEND);
 }
 
+/* Comprueba que la contraseña incluya letras, digitos y caracteres especiales. */
 static bool password_validator_regex(const char *password) {
 
   // revisa parametros y macros

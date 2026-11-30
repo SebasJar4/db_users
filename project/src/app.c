@@ -11,6 +11,7 @@
 #include "get_stdin_user.h"
 #include "basic_inputs.h"
 
+/* Solicita datos nuevos y delega su validacion e insercion a la capa administrativa. */
 static void app_create_user(User *user_session)
 {
   char *code = get_stdin_code();
@@ -26,6 +27,7 @@ static void app_create_user(User *user_session)
   free(password);
 }
 
+/* Busca un usuario por codigo y delega la actualizacion de sus credenciales y rol. */
 static void app_update_user(User *user_session)
 {
   char *code = get_stdin_code();
@@ -50,6 +52,7 @@ static void app_update_user(User *user_session)
   free(code);
 }
 
+/* Busca y elimina un usuario tras proteger la cuenta activa y la cuenta demo. */
 static void app_delete_user(User *user_session)
 {
   char *code = get_stdin_code();
@@ -67,6 +70,7 @@ static void app_delete_user(User *user_session)
   free(code);
 }
 
+/* Obtiene la lista de usuarios, muestra sus datos no confidenciales y libera el arreglo. */
 static void app_list_users(User *user_session)
 {
   if (hash_size(users_list) == 0) {
@@ -87,6 +91,7 @@ static void app_list_users(User *user_session)
   free(users);
 }
 
+/* Ejecuta el menu permitido para el rol de la sesion hasta que se solicite salir. */
 static void app_run_role_menu(User *user_session)
 {
   int option;
@@ -131,6 +136,8 @@ static void app_run_role_menu(User *user_session)
   } while (option != 0);
 }
 
+
+
 int main ( void ) {
   printf("Bienvenido a la app \n");
 
@@ -138,6 +145,7 @@ int main ( void ) {
     free_users_list();
     return EXIT_FAILURE;
   }
+
   // Si no existe el usuario inicial con código "1", se crea uno con contraseña "pass1234." y rol de administrador
   User *root = user_find_by_code("1");
   if (root == NULL) {

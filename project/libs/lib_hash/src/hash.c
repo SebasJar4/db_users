@@ -2,8 +2,7 @@
 #include "hash.h"
 #include "hash_utils.h"
 
-/* Internal node creation */
-
+/* Asigna un nodo y una copia de su clave; el valor sigue siendo propiedad del caller. */
 static t_node *node_new(const char *key, void *value)
 {
     t_node *node;
@@ -26,8 +25,7 @@ static t_node *node_new(const char *key, void *value)
     return node;
 }
 
-/* Find node inside a bucket */
-
+/* Busca key en una cubeta y devuelve el nodo existente o NULL. */
 static t_node *node_find(t_bucket *bucket, const char *key)
 {
     t_node *current;

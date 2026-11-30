@@ -69,4 +69,10 @@ typedef struct Administrator {
   char last_name [ MAX_LAST_NAME_LENGTH + 1 ];
 } Administrator;
 
+typedef struct Materia {
+  char code[ MAX_CODE_LENGTH + 1 ];
+  char name[ MAX_NAME_LENGTH + 1 ];
+  float grade;
+} Materia;
+
 #endif

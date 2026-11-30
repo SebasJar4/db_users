@@ -179,6 +179,17 @@ apropiado para credenciales de produccion. Los archivos de perfil de
 administradores, profesores y estudiantes aun no se escriben porque esas
 operaciones CRUD no estan implementadas.
 
+### Inicio de sesion y acceso por rol
+
+Al iniciar, la aplicacion recupera usuarios y solicita codigo y contraseña.
+Las credenciales se verifican contra `users.bin`; tras tres intentos fallidos
+se cierra el programa. Si la base esta vacia, se crea el administrador demo
+con codigo `1` y contraseña `pass1234.`. El menu de administrador permite
+crear, actualizar, eliminar y listar usuarios (sin mostrar sus contraseñas);
+los menus de profesor y estudiante indican que sus operaciones aun no estan
+disponibles. La sesion activa es un puntero `User *` valido durante la
+ejecucion. La entrada de contraseña todavia se muestra en consola.
+
 >> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 
 # Referencias
