@@ -6,13 +6,18 @@
 #include "structs.h"
 #include "get_stdin_user.h"
 
-char * get_stdin_code(void) {
+char * get_stdin_code_for(char *description) {
 
   // revisa parametros y macros
+  assert(description != NULL && "Descripcion de codigo nula");
   assert(MIN_CODE_LENGTH > 0 && MIN_CODE_LENGTH <= MAX_CODE_LENGTH && "Limites de codigo invalidos");
   assert(CODE_REGEX_EXTEND != NULL && "Regex de codigo nula");
 
-  return get_x_string("el codigo", MIN_CODE_LENGTH, MAX_CODE_LENGTH, true, CODE_REGEX_EXTEND);
+  return get_x_string(description, MIN_CODE_LENGTH, MAX_CODE_LENGTH, true, CODE_REGEX_EXTEND);
+}
+
+char * get_stdin_code(void) {
+  return get_stdin_code_for("el codigo");
 }
 
 /* Comprueba que la contraseña incluya letras, digitos y caracteres especiales. */

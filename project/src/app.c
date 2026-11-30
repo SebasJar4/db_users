@@ -186,7 +186,7 @@ static bool app_student_has_assignments(Session *session, const char *student_co
 /* Solicita datos de cuenta y crea el perfil requerido antes de confirmar el alta. */
 static void app_create_user(Session *session)
 {
-  char *code = get_stdin_code();
+  char *code = get_stdin_code_for("el codigo de la nueva cuenta");
   char *password = get_stdin_password();
   Rol role = get_stdin_rol();
 
@@ -215,7 +215,7 @@ static void app_create_user(Session *session)
 /* Busca un usuario por codigo y delega la actualizacion de sus credenciales y rol. */
 static void app_update_user(Session *session)
 {
-  char *code = get_stdin_code();
+  char *code = get_stdin_code_for("el codigo de la cuenta que se actualizara");
   User *user_to_update = user_find_by_code(code);
   if (user_to_update == NULL) {
     printf("No existe un usuario con ese codigo.\n");
@@ -291,7 +291,7 @@ static void app_update_user(Session *session)
 /* Busca y elimina un usuario tras proteger la cuenta activa y la cuenta demo. */
 static void app_delete_user(Session *session)
 {
-  char *code = get_stdin_code();
+  char *code = get_stdin_code_for("el codigo de la cuenta que se eliminara");
   User *user_to_delete = user_find_by_code(code);
   if (user_to_delete == NULL) {
     printf("No existe un usuario con ese codigo.\n");
@@ -487,7 +487,7 @@ static void app_view_all_user_information(Session *session)
 
 static void app_view_user_by_code(Session *session)
 {
-  char *code = get_stdin_code();
+  char *code = get_stdin_code_for("el codigo de la cuenta que desea consultar");
   User *user = user_find_by_code(code);
   if (user == NULL)
     printf("No existe una cuenta con ese codigo.\n");
@@ -552,7 +552,7 @@ static bool app_confirm_assignment_change(const Professor *professor, t_hash *st
 /* Añade o quita un alumno tras mostrar el cambio y permitir revisar asignaciones. */
 static void app_change_professor_assignment(bool assign)
 {
-  char *professor_code = get_stdin_code();
+  char *professor_code = get_stdin_code_for("el codigo del profesor");
   User *professor_account = user_find_by_code(professor_code);
   if (professor_account == NULL || professor_account->rol != PROFESSOR) {
     fprintf(stderr, "El codigo indicado no pertenece a un profesor.\n");
@@ -584,7 +584,7 @@ static void app_change_professor_assignment(bool assign)
     return;
   }
 
-  char *student_code = get_stdin_code();
+  char *student_code = get_stdin_code_for("el codigo del estudiante");
   User *student_account = user_find_by_code(student_code);
   if (assign && (student_account == NULL || student_account->rol != STUDENT)) {
     fprintf(stderr, "Solo se pueden asignar cuentas con rol de estudiante.\n");
@@ -655,7 +655,7 @@ static void app_destroy_student_subjects(t_hash *materias)
 
 static void app_manage_student_subject(bool add)
 {
-  char *student_code = get_stdin_code();
+  char *student_code = get_stdin_code_for("el codigo del estudiante");
   Student student = {0};
   t_hash *materias = NULL;
   if (!app_load_student_subjects(student_code, &student, &materias)) {
@@ -664,7 +664,7 @@ static void app_manage_student_subject(bool add)
   }
 
   if (add) {
-    char *subject_code = get_stdin_code();
+    char *subject_code = get_stdin_code_for("el codigo de la materia que se agregara");
     if (hash_get(materias, subject_code) != NULL) {
       fprintf(stderr, "El estudiante ya tiene una materia con ese codigo.\n");
     } else {
@@ -712,7 +712,7 @@ static void app_manage_student_subject(bool add)
     }
     free(subject_code);
   } else {
-    char *subject_code = get_stdin_code();
+    char *subject_code = get_stdin_code_for("el codigo de la materia que se quitara");
     Materia *materia = hash_get(materias, subject_code);
     if (materia == NULL) {
       fprintf(stderr, "No existe esa materia para el estudiante.\n");

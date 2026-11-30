@@ -191,12 +191,14 @@ bool professor_run_menu(const Professor *professor, t_hash *students)
     if (option == 1) {
       professor_list_students(students);
     } else if (option == 2) {
-      char *student_code = get_stdin_code();
+      char *student_code = get_stdin_code_for(
+        "el codigo del estudiante asignado cuyas notas desea consultar");
       professor_list_student_grades(students, student_code);
       free(student_code);
     } else if (option == 3) {
-      char *student_code = get_stdin_code();
-      char *subject_code = get_stdin_code();
+      char *student_code = get_stdin_code_for("el codigo del estudiante asignado");
+      char *subject_code = get_stdin_code_for(
+        "el codigo de la materia cuya nota desea cambiar");
       double grade = get_input_double("la nueva nota");
       Student *student = hash_get(students, student_code);
       if (student == NULL) {
