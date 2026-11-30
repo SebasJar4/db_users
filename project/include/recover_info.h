@@ -2,10 +2,17 @@
 #define RECOVER_INFO_H
 
 #include <stdbool.h>
+#include "structs.h"
+#include "hash.h"
 
 /* Recupera users.bin a una tabla vacia; si el archivo no existe, deja la tabla vacia.
  * Retorna false si el formato, los registros o una operacion de memoria fallan.
  */
 bool db_recover_users(void);
+
+/* Carga las materias de student en un hash ya creado y vacio.
+ * Si no existe el archivo, el hash permanece vacio y retorna true.
+ */
+bool db_recover_materias(const Student *student, t_hash *materias);
 
 #endif

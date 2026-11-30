@@ -179,6 +179,19 @@ apropiado para credenciales de produccion. Los archivos de perfil de
 administradores, profesores y estudiantes aun no se escriben porque esas
 operaciones CRUD no estan implementadas.
 
+### Persistencia de materias y notas
+
+Las materias de un estudiante se guardan en
+`project/db/2/<codigo>/subject.bin`. El archivo contiene la firma `DGASUB1`,
+version del formato (32 bits), cantidad de materias (64 bits) y registros
+fijos con codigo (11 bytes), nombre (31 bytes) y nota (`float`). No se vuelca
+la tabla hash ni sus punteros: al recuperar, se validan todos los registros y
+se reconstruye el hash en memoria. Una tabla destino debe estar vacia; si el
+archivo aun no existe, la recuperacion termina correctamente y la tabla queda
+vacia. Guardar usa un temporal y renombra el archivo cuando la escritura se
+completa. Los enteros y el `float` usan la representacion local de la maquina,
+por lo que el formato no garantiza intercambio entre arquitecturas.
+
 ### Inicio de sesion y acceso por rol
 
 Al iniciar, la aplicacion recupera usuarios y solicita codigo y contraseña.

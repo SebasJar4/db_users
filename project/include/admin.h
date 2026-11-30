@@ -1,5 +1,6 @@
 #ifndef ADMIN_h
 #define ADMIN_h
+#include <stdbool.h>
 #include "structs.h"
 
 /* Pide datos por consola y crea un usuario si caller es administrador.

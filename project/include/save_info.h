@@ -11,7 +11,7 @@ bool db_save_users(void);
 /* Interfaz prevista para persistir una ficha de estudiante (aun sin implementar). */
 bool db_save_student( Student * student );
 
-/* Interfaz prevista para persistir las materias de un estudiante (aun sin implementar). */
-bool db_save_materia( Student * student, hast_t * materias_list );
+/* Persiste todas las materias de student en db/2/<codigo>/subject.bin. */
+bool db_save_materias(const Student *student, t_hash *materias);
 
 #endif
