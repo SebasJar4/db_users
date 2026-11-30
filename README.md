@@ -236,7 +236,18 @@ sus materias y actualizar la nota de una materia existente. Cada cambio de
 asignacion o nota se persiste inmediatamente. El estudiante carga sus propias
 materias y puede consultar su perfil y notas, sin modificarlas. El menu de
 administrador permite gestionar cuentas y asignar o quitar estudiantes a
-profesores. La entrada de contraseña todavia se muestra en consola.
+profesores. Puede consultar la informacion completa de todas las cuentas o
+buscar una por codigo, incluyendo los perfiles, las materias/notas de cada
+estudiante y las asignaciones docentes. Tambien puede agregar o quitar
+materias de un estudiante; al agregarlas se solicita su nota inicial entre 0
+y 5. Cada rol dispone de una opcion para consultar su propia informacion.
+
+Antes de confirmar una actualizacion, eliminacion, asignacion, cambio de nota o
+modificacion de materias, la interfaz muestra la cuenta, estudiante, materia o
+valor que se modificara. En la confirmacion de asignaciones se puede volver a
+consultar la lista actual de estudiantes del profesor. Las contrasenas nunca se
+muestran en las vistas ni en los resumenes de cambios. La entrada de
+contraseña todavia se muestra en consola.
 
 >> Nota para sebastian del furuto, tenemos que ver como guardamos y almacenamos los datos de los otros archivos, ahora me enfocare en obtener el code, name, last, semestre, etc.. datos y menus de input
 

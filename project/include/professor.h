@@ -5,6 +5,9 @@
 #include "structs.h"
 #include "hash.h"
 
+/* Muestra el perfil del profesor autenticado. */
+bool professor_print_profile(const Professor *professor);
+
 /* Muestra los perfiles que ya estan cargados en el hash de asignaciones. */
 bool professor_list_students(t_hash *students);
 

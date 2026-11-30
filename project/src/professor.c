@@ -37,6 +37,18 @@ static t_hash *professor_load_materias(const Student *student)
   return materias;
 }
 
+bool professor_print_profile(const Professor *professor)
+{
+  if (professor == NULL) {
+    fprintf(stderr, "No se puede mostrar un perfil de profesor nulo.\n");
+    return false;
+  }
+  printf("Perfil del profesor:\n");
+  printf(" - Codigo: %s\n", professor->code);
+  printf(" - Nombre: %s %s\n", professor->name, professor->last_name);
+  return true;
+}
+
 bool professor_list_students(t_hash *students)
 {
   if (students == NULL) {
@@ -172,6 +184,7 @@ bool professor_run_menu(const Professor *professor, t_hash *students)
     printf("1. Consultar estudiantes asignados\n");
     printf("2. Consultar materias y notas de un estudiante\n");
     printf("3. Actualizar nota de una materia existente\n");
+    printf("4. Consultar mi informacion\n");
     printf("0. Cerrar sesion y salir\n");
     option = get_input_int("una opcion");
 
@@ -185,9 +198,36 @@ bool professor_run_menu(const Professor *professor, t_hash *students)
       char *student_code = get_stdin_code();
       char *subject_code = get_stdin_code();
       double grade = get_input_double("la nueva nota");
-      professor_update_student_grade(students, student_code, subject_code, (float)grade);
+      Student *student = hash_get(students, student_code);
+      if (student == NULL) {
+        fprintf(stderr, "El estudiante no esta asignado a este profesor.\n");
+      } else if (!isfinite(grade) || grade < MIN_GRADE || grade > MAX_GRADE) {
+        fprintf(stderr, "La nota debe ser un valor finito entre 0 y 5.\n");
+      } else {
+        t_hash *materias = professor_load_materias(student);
+        if (materias != NULL) {
+          Materia *materia = hash_get(materias, subject_code);
+          if (materia == NULL) {
+            fprintf(stderr, "No existe la materia '%s' para el estudiante.\n", subject_code);
+          } else {
+            printf("\nCambio propuesto para %s %s (codigo %s):\n",
+                   student->name, student->last_name, student->code);
+            printf("  Nota de %s (%s): %.2f -> %.2f\n",
+                   materia->name, materia->code, materia->grade, grade);
+            if (get_yes_or_not("confirmar el cambio de nota") &&
+                professor_update_student_grade(students, student_code,
+                                               subject_code, (float)grade))
+              printf("La nota se actualizo correctamente.\n");
+            else
+              printf("No se guardaron cambios en la nota.\n");
+          }
+          professor_destroy_materias(materias);
+        }
+      }
       free(subject_code);
       free(student_code);
+    } else if (option == 4) {
+      professor_print_profile(professor);
     } else if (option != 0) {
       printf("Opcion invalida.\n");
     }
